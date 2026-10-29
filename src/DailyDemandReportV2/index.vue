@@ -253,7 +253,7 @@
               >16列 · 双表头</span
             > -->
             <template v-if="store.hkd_declaration">
-              <span class="hkd-fetched-label">
+              <span class="fetched-label">
                 <el-icon :size="16"><CircleCheckFilled /></el-icon>
                 已成功获取AI申报建议
               </span>
@@ -264,6 +264,21 @@
               size="small"
               :icon="MagicStick"
               >获取AI申报建议</el-button
+            >
+            <!-- 价差官方统调版 -->
+            <template v-if="hasOfficialSpread">
+              <span class="fetched-label">
+                <el-icon :size="16"><CircleCheckFilled /></el-icon>
+                已成功获取价差官方统调版
+              </span>
+            </template>
+            <el-button
+              v-else
+              @click="handleFetchOfficialSpread()"
+              size="small"
+              :icon="MagicStick"
+              :loading="officialSpreadLoading"
+              >获取价差官方统调版</el-button
             >
             <span class="strategy-label">
               <el-icon :size="16"><Lightning /></el-icon>
@@ -406,6 +421,12 @@ const transitionMessage = ref("");
 const showConfirm = ref(false);
 const showSuccess = ref(false);
 const showAddDialog = ref(false);
+const officialSpreadLoading = ref(false);
+
+// 价差官方统调版是否已成功获取
+const hasOfficialSpread = computed(
+  () => Object.keys(store.price_forecast?.official_price_data || {}).length > 0,
+);
 
 const isStep1Readonly = computed(
   () => store.isStepCompleted(1) && store.currentStep === 1,
@@ -556,6 +577,8 @@ async function handleGoToStep3() {
 
   // 进入步骤 3 后自动拉取 AI 申报建议
   fetchHkdDeclaration();
+  // 进入步骤 3 后自动获取一次价差官方统调版
+  autoFetchOfficialSpread();
 }
 
 function handleBackToStep1WithWarning() {
@@ -608,6 +631,39 @@ async function fetchHkdDeclaration() {
     console.error("获取AI申报建议失败:", err);
     ElMessage.error("获取AI申报建议失败，请检查网络连接");
   }
+}
+
+/*
+ * 获取价差官方统调版（手动按钮 / 自动获取共用）
+ * silent 为 true 时不弹出成功提示（自动获取场景）
+ */
+async function handleFetchOfficialSpread(silent = false) {
+  if (!store.declarationDate) {
+    ElMessage.warning("请先选择申报日期");
+    return;
+  }
+  officialSpreadLoading.value = true;
+  try {
+    const body = await store.fetchOfficialSpread();
+    if (body.success) {
+      if (!silent) ElMessage.success("获取价差官方统调版成功");
+    } else {
+      ElMessage.error(body.message || body.error || "获取价差官方统调版失败");
+    }
+  } catch (err) {
+    console.error("获取价差官方统调版失败:", err);
+    ElMessage.error(
+      err?.response?.data?.message || "获取价差官方统调版失败，请稍后重试",
+    );
+  } finally {
+    officialSpreadLoading.value = false;
+  }
+}
+
+/* 进入申报步骤时自动获取一次价差官方统调版（已获取成功则不重复获取） */
+function autoFetchOfficialSpread() {
+  if (hasOfficialSpread.value) return;
+  handleFetchOfficialSpread(true);
 }
 
 async function onProviderChange(val) {
@@ -743,6 +799,8 @@ onMounted(async () => {
         store.markStepCompleted(1);
         store.markStepCompleted(2);
         store.setCurrentStep(3);
+        // 编辑模式进入申报步骤时自动获取一次价差官方统调版
+        autoFetchOfficialSpread();
       } else {
         ElMessage.error(
           res.data.error || "未找到该日期的申报记录，无法进入编辑模式",
@@ -787,7 +845,7 @@ onMounted(async () => {
   margin-left: 4px;
 }
 
-.hkd-fetched-label {
+.fetched-label {
   display: inline-flex;
   align-items: center;
   gap: 4px;

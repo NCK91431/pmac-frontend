@@ -345,13 +345,68 @@
         </el-table-column>
       </el-table-column>
 
-      <!-- 方案一 -->
-      <el-table-column v-if="!isManualInputMode" prop="plan_a" min-width="65">
-        <template #header>方案一</template>
-        <template #default="scope">
-          {{ formatNum(scope.row.plan_a) }}
+      <!-- 价差官方统调版（表头切换） -->
+      <el-table-column v-if="!isManualInputMode" align="center">
+        <template #header>
+          <div
+            class="evaluation-column-header"
+            :class="{
+              active:
+                priceForecastingMode === 'official' &&
+                props.strategyProvider !== 'hkd',
+              'not-clickable': props.strategyProvider === 'hkd',
+            }"
+            @click="onPriceForecastingModeChange('official')"
+          >
+            <div>
+              <el-icon
+                v-if="
+                  priceForecastingMode === 'official' &&
+                  props.strategyProvider !== 'hkd'
+                "
+                ><CircleCheckFilled
+              /></el-icon>
+              价差官方统调版
+            </div>
+          </div>
         </template>
+
+        <!-- 低价方向 -->
+        <el-table-column prop="official_spread_direction" min-width="70">
+          <template #header>低价方向</template>
+          <template #default="scope">
+            <span
+              v-if="scope.row.official_spread_direction === true"
+              class="spread-low"
+              >日前</span
+            >
+            <span
+              v-else-if="scope.row.official_spread_direction === false"
+              class="spread-high"
+              >实时</span
+            >
+            <span v-else class="no-data">—</span>
+          </template>
+        </el-table-column>
+        <!-- 日低价概率 -->
+        <el-table-column prop="official_spread_probability" min-width="70">
+          <template #header>
+            <div class="copy-header">
+              <div>日前低概率</div>
+              <div
+                class="copy-header-btn"
+                @click.stop="copyColumnValues('official_spread_probability')"
+              >
+                <el-icon :size="12"><CopyDocument /></el-icon><span>复制</span>
+              </div>
+            </div>
+          </template>
+          <template #default="scope">
+            {{ formatPct(scope.row.official_spread_probability) }}
+          </template>
+        </el-table-column>
       </el-table-column>
+
       <el-table-column
         v-if="!isManualInputMode"
         prop="suggested_adjust_ratio"
@@ -360,14 +415,6 @@
         <template #header>建议调整<br />比例</template>
         <template #default="scope">
           {{ scope.row.suggested_adjust_ratio }}
-        </template>
-      </el-table-column>
-
-      <!-- 方案二 -->
-      <el-table-column v-if="!isManualInputMode" prop="plan_b" min-width="65">
-        <template #header>方案二</template>
-        <template #default="scope">
-          {{ formatNum(scope.row.plan_b) }}
         </template>
       </el-table-column>
 
@@ -797,12 +844,16 @@ function mapHkdDataToRows() {
 
 const tableData = computed(() => {
   const hkdMap = mapHkdDataToRows();
+  // 价差官方统调版数据：{ [period]: { spread_direction, low_probability } }
+  const officialMap = props.priceForecast?.official_price_data || {};
   return (props.periods || []).map((p) => {
-    const hkdData = hkdMap[p.period];
-    if (hkdData) {
-      return { ...p, ...hkdData };
-    }
-    return p;
+    const official = officialMap[p.period];
+    return {
+      ...p,
+      official_spread_direction: official?.spread_direction ?? null,
+      official_spread_probability: official?.low_probability ?? null,
+      ...(hkdMap[p.period] || {}),
+    };
   });
 });
 
@@ -859,8 +910,17 @@ function onPriceForecastingModeChange(mode) {
   if (props.readonly) return;
   if (props.strategyProvider === "hkd") return;
   if (mode === priceForecastingMode.value) return; // 已经是该模式，不重复触发
+  // 价差统调版需先成功获取官方统调数据
+  if (mode === "official" && !props.priceForecast?.official_price_data) {
+    ElMessage.warning("请先获取价差官方统调版");
+    return;
+  }
   emit("switch-price-forecast-mode", mode);
-  const label = mode === "api" ? "算法电价预测" : "人工电价预测";
+  const label = {
+    api: "算法电价预测",
+    manual: "人工电价预测",
+    official: "价差官方统调版",
+  }[mode];
   ElMessage.success(`已成功切换到${label}模式`);
 }
 
@@ -1070,6 +1130,10 @@ function copyColumnValues(type) {
     case "api_spread_probability":
       values = periods.map((p) => formatPct(p.api_spread_probability));
       label = "算法日前低概率";
+      break;
+    case "official_spread_probability":
+      values = periods.map((p) => formatPct(p.official_spread_probability));
+      label = "价差官方统调版日前低概率";
       break;
     case "adjusted_ratio":
       if (editingPeriod.value !== null) {
@@ -1291,6 +1355,13 @@ function cellStyle({ row, column, rowIndex, columnIndex }) {
     priceForecastingMode.value === "api" &&
     (column.property === "api_spread_direction" ||
       column.property === "api_spread_probability")
+  ) {
+    style.background = "#fff7e6";
+  } else if (
+    props.strategyProvider !== "hkd" &&
+    priceForecastingMode.value === "official" &&
+    (column.property === "official_spread_direction" ||
+      column.property === "official_spread_probability")
   ) {
     style.background = "#fff7e6";
   } else if (rowIndex % 2 === 1) {

@@ -156,3 +156,8 @@ export function backtestProfitApi(date, declarantId) {
 export function hkdDeclarationApi(date) {
   return request.get(`${BASE}/hkd-declaration`, { params: { date } })
 }
+
+// 价差官方统调版（第三方价差方向预测）
+export function officialSpreadApi(date) {
+  return request.get(`${BASE}/official-spread`, { params: { date } })
+}

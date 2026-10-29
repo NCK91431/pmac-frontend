@@ -10,7 +10,8 @@ import {
   vppWeatherSummaryApi,
   vppPriceChartApi,
   vppDispatchChartApi,
-  historyDatesApi
+  historyDatesApi,
+  officialSpreadApi
 } from '@/DailyDemandReportV2/api'
 
 export const useDailyDeclarationV2Store = defineStore('dailyDeclarationV2', () => {
@@ -67,6 +68,7 @@ export const useDailyDeclarationV2Store = defineStore('dailyDeclarationV2', () =
     setPriceForecast('price_forecasting_method', 'api')
     // -> ! 绝对不能将manual_price_data设为空对象，因为manual_price_data是调用fetchPriceComparison生成的，不能手动修改
     setPriceForecast("api_price_data", {})
+    setPriceForecast("official_price_data", {})
   }
 
   const userEstimatedConfirmed = ref(false)
@@ -174,6 +176,16 @@ export const useDailyDeclarationV2Store = defineStore('dailyDeclarationV2', () =
         };
       });
       setPriceForecast('manual_price_data', spreadInfo)
+    }
+    return body
+  }
+
+  /* 获取价差官方统调版（第三方接口），结果写入 price_forecast.official_price_data */
+  async function fetchOfficialSpread() {
+    const res = await officialSpreadApi(declarationDate.value)
+    const body = res.data
+    if (body.success && body.data) {
+      setPriceForecast('official_price_data', body.data.periods || {})
     }
     return body
   }
@@ -373,7 +385,7 @@ export const useDailyDeclarationV2Store = defineStore('dailyDeclarationV2', () =
     setPriceForecast, setLoadForecast, resetLoadForecast, resetPriceForecast,
     setDeclarationDate, setDateInfo, setCurrentStep,
     isStepCompleted, markStepCompleted, unmarkStepCompleted, setSubmitted,
-    fetchDateInfo, fetchPriceComparison, fetchStrategyData, submitDeclaration, sendAiQuery,
+    fetchDateInfo, fetchPriceComparison, fetchOfficialSpread, fetchStrategyData, submitDeclaration, sendAiQuery,
     fetchWeatherCharts, fetchPriceChart, fetchDispatchChart, fetchStep1Charts,
     setQueryResults, selectQueryResult, deselectQueryResult,
     selectAllQueryResults, deselectAllQueryResults,

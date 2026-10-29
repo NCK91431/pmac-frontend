@@ -62,6 +62,7 @@ export function useStepNavigation() {
     store.setPriceForecast('price_forecasting_method', 'api')
     store.setPriceForecast("api_price_data",{})
     store.setPriceForecast('manual_price_data', {})
+    store.setPriceForecast('official_price_data', {})
     store.setUserEstimatedConfirmed(false)
     store.unmarkStepCompleted(1)
     store.setCurrentStep(1)
