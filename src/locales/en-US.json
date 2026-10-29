@@ -58,6 +58,15 @@
                 "Has provided optimal PV-storage configuration solutions for industrial and commercial parks"
             ]
         },
+        "microgrid": {
+            "title": "Smart Microgrid",
+            "features": [
+                "AI forecasting · dispatches energy flows every 15 minutes",
+                "Value-driven per kWh · integrated PV-storage synergy, demand control and generation-retail linkage",
+                "MINLP optimization · maximizes PV self-consumption and peak-valley arbitrage with quantifiable returns",
+                "96-point forecasting · over 97% accuracy on sunny days, making every dispatch decision verifiable"
+            ]
+        },
         "storageArbitrage": {
             "title": "Wisdom Storage™ Arbitrage Simulation",
             "description": "Based on load forecasting and electricity prices, dynamically generates optimal charging and discharging strategies to maximize IRR"
@@ -72,6 +81,7 @@
         },
         "enterPage": "Enter Page",
         "immediateExperience": "Experience Now",
+        "learnMore": "Learn More",
         "comingSoon": {
             "title": "Under rapid development...",
             "message": "Feature coming soon",

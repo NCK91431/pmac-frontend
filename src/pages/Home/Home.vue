@@ -11,7 +11,7 @@
       <swiper-slide v-for="(slide, index) in bannerSlides" :key="index">
         <img :src="slide.imgSrc" :alt="slide.alt" />
         <div class="slide-content">
-          <div class="wrap">
+          <div class="wrap" :class="{ 'wrap-wide': slide.wide }">
             <div class="left">
               <div class="title-container">
                 <h1>{{ $t(slide.titleKey) }}</h1>
@@ -26,7 +26,7 @@
               </ul>
             </div>
             <button class="experience-btn" @click.stop="gotoPage(slide.page)">
-              {{ $t("home.immediateExperience") }}
+              {{ $t(slide.btnKey || "home.immediateExperience") }}
               <i class="fas fa-arrow-right"></i>
             </button>
           </div>
@@ -61,7 +61,11 @@
       <div class="emoji">🚀</div>
       <h3>{{ $t("home.comingSoon.title") }}</h3>
       <p>{{ $t("home.comingSoon.message") }}</p>
-      <p>如有项目对接需求，请联系{{ isTrina ? "李经理:15919159383" : "徐博士：18679510800" }}</p>
+      <p>
+        如有项目对接需求，请联系{{
+          isTrina ? "李经理:15919159383" : "徐博士：18679510800"
+        }}
+      </p>
       <div class="animation-container">
         <div class="loader">
           <div class="dot"></div>
@@ -120,7 +124,22 @@ const showComingSoon = () => {
 // 轮播图数据
 const bannerSlides = [
   {
-    imgSrc: "https://pmac.leyi.host/downloads/banner/load.jpg",
+    imgSrc: "https://energyun.com.cn/downloads/banner/weidianwang.png",
+    alt: "智慧微电网",
+    titleKey: "home.microgrid.title", // 只存储翻译的key
+    name: "microgrid",
+    features: [
+      "AI 预测・每 15 分钟动态调度能量流向",
+      "每度电择值・光储联动＋需量管控＋售储联动一体化",
+      "MINLP 优化・光伏消纳 / 峰谷套利最大化，收益可量化",
+      "96 点预测・晴天准确率 > 97%，调度决策有据可依",
+    ],
+    page: "microgrid",
+    btnKey: "home.learnMore",
+    wide: true,
+  },
+  {
+    imgSrc: "https://energyun.com.cn/downloads/banner/load.jpg",
     alt: "负荷预测",
     titleKey: "home.loadForecast.title", // 只存储翻译的key
     name: "loadForecast",
@@ -133,7 +152,7 @@ const bannerSlides = [
     page: "load",
   },
   {
-    imgSrc: "https://pmac.leyi.host/downloads/banner/pv.jpg",
+    imgSrc: "https://energyun.com.cn/downloads/banner/pv.jpg",
     alt: "光伏发电预测",
     titleKey: "home.pvForecast.title", // 只存储翻译的key
     name: "pvForecast",
@@ -146,7 +165,7 @@ const bannerSlides = [
     page: "elec",
   },
   {
-    imgSrc: "https://pmac.leyi.host/downloads/banner/light.png",
+    imgSrc: "https://energyun.com.cn/downloads/banner/light.png",
     alt: "光伏发电预测",
     titleKey: "home.pvStorage.title", // 只存储翻译的key
     name: "pvStorage",
@@ -225,6 +244,12 @@ const gotoPage = (page) => {
       break;
     case "vpp":
       router.push({ name: "VirtualPowerPlant" });
+      break;
+    case "microgrid-sim":
+      router.push("/microgrid/simulation");
+      break;
+    case "microgrid":
+      router.push("/microgrid");
       break;
     default:
       router.push("/");
@@ -319,6 +344,35 @@ const trackAccess = async (module) => {
           justify-content: space-between;
           align-items: center;
           padding: 0 17%;
+        }
+
+        /* 智慧微电网 banner：文案靠左，按钮置于文案下方 */
+        .wrap.wrap-wide {
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 0 6%;
+          gap: 12px;
+
+          .left {
+            width: 100%;
+            flex: none;
+          }
+
+          .title-container {
+            margin-bottom: 0.8rem;
+          }
+
+          h1 {
+            font-size: 2.4rem;
+          }
+
+          ul {
+            margin-bottom: 0;
+          }
+
+          .experience-btn {
+            margin-top: 0;
+          }
         }
 
         .title-container {

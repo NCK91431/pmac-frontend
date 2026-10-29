@@ -283,6 +283,62 @@ const router = createRouter({
             },
         },
         {
+            path: "/microgrid",
+            name: "MicrogridHome",
+            component: () => import("@/pages/MicrogridPage/index.vue"),
+            meta: {
+                breadcrumb: { title: "微电网首页", icon: "bi bi-sun" },
+            },
+        },
+        {
+            path: "/microgrid/solution",
+            name: "MicrogridSolution",
+            component: () => import("@/pages/MicrogridPage/Solution/index.vue"),
+            meta: {
+                breadcrumb: { title: "微电网-解决方案", icon: "bi bi-diagram-3" },
+            },
+        },
+        {
+            path: "/microgrid/products",
+            name: "MicrogridProducts",
+            component: () => import("@/pages/MicrogridPage/Products/index.vue"),
+            meta: {
+                breadcrumb: { title: "微电网-产品与系统", icon: "bi bi-boxes" },
+            },
+        },
+        {
+            path: "/microgrid/advantages",
+            name: "MicrogridAdvantages",
+            component: () => import("@/pages/MicrogridPage/Advantages/index.vue"),
+            meta: {
+                breadcrumb: { title: "微电网-核心优势", icon: "bi bi-cpu" },
+            },
+        },
+        {
+            path: "/microgrid/cases",
+            name: "MicrogridCases",
+            component: () => import("@/pages/MicrogridPage/Cases/index.vue"),
+            meta: {
+                breadcrumb: { title: "微电网-客户案例", icon: "bi bi-bar-chart" },
+            },
+        },
+        {
+            path: "/microgrid/pilot",
+            name: "MicrogridPilot",
+            component: () => import("@/pages/MicrogridPage/Pilot/index.vue"),
+            meta: {
+                breadcrumb: { title: "微电网-试点流程", icon: "bi bi-signpost-split" },
+            },
+        },
+        {
+            path: "/microgrid/simulation",
+            name: "MicrogridSimulation",
+            component: () => import("@/pages/MicrogridPage/Simulation/index.vue"),
+            meta: {
+                breadcrumb: { title: "微电网-收益模拟", icon: "bi bi-calculator" },
+            },
+        },
+        {
             path: "/admin/access-stats",
             name: "AccessStats",
             component: () => import("@/pages/Admin/AccessStats.vue"),

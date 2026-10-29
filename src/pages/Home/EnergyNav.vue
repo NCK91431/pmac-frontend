@@ -101,6 +101,12 @@ const features = [
     desc: "基于负荷预测和电价，动态生成最优充放策略，最大化IRR",
     tag: "none",
   },
+  {
+    icon: "bi-calculator-fill", // 微电网收益模拟
+    title: "微电网收益模拟",
+    desc: "上传电费单与负荷数据，测算储能优化调度的收益提升",
+    tag: "microgrid-sim",
+  },
 ];
 
 onMounted(() => {
@@ -321,8 +327,8 @@ onMounted(() => {
   // 网格布局：六个并排
   .features-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 32px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 24px;
     margin-top: 20px;
   }
 
