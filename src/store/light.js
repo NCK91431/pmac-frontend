@@ -72,8 +72,11 @@ export const useLightStore = defineStore("light", {
         // 表单验证状态
         isValid: (state) => {
             const f = state.formData;
+            const hasLocation = Array.isArray(f.location)
+                ? f.location.length > 0
+                : Boolean(f.location);
             const base =
-                Boolean(f.location) &&
+                hasLocation &&
                 Number(f.storage_cost) > 0 &&
                 Number(f.pv_cost) > 0 &&
                 f.discount_rate !== "" &&

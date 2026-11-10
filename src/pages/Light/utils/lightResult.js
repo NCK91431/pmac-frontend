@@ -67,22 +67,30 @@ export function resolveSizingMetrics(resultData = {}) {
         const ratio = toNullableNumber(data.ROI);
         if (ratio !== null) {
             roiPercent = ratio * 100;
-        } else if (newInvestment > 0) {
+        } else if (newInvestment > 0 && annualNetCashflow > 0) {
             roiPercent = (annualNetCashflow / newInvestment) * 100;
         }
     }
 
     let paybackYears = toNullableNumber(data.simple_payback_years);
-    if (paybackYears === null && annualNetCashflow > 0) {
+    if (
+        paybackYears === null &&
+        annualNetCashflow > 0 &&
+        newInvestment > 0
+    ) {
         paybackYears = newInvestment / annualNetCashflow;
     }
 
     const candidate = data.candidate_project || null;
+    const rec = data.investment_recommended;
 
     return {
-        isRecommended:
-            data.investment_recommended !== false &&
-            data.investment_recommended !== 0,
+        isRecommended: !(
+            rec === false ||
+            rec === 0 ||
+            rec === "0" ||
+            rec === "false"
+        ),
         mode: data.investment_mode || "pv_storage",
         newPv,
         newEss,
@@ -119,17 +127,20 @@ export function formatNumber(value, fractionDigits = 2) {
 }
 
 export function formatCurrency(value) {
+    if (value === null || value === undefined || value === "") return "--";
     const num = Number(value);
     if (!Number.isFinite(num)) return "--";
-    if (num >= 10000) {
+    if (Math.abs(num) >= 10000) {
         return (num / 10000).toFixed(2) + " 万";
     }
     return num.toFixed(2);
 }
 
 export function getPeakDemandText(value) {
+    if (value === null || value === undefined || value === "") return "--";
     const num = Number(value);
-    if (!Number.isFinite(num) || Math.abs(num) < 3) {
+    if (!Number.isFinite(num)) return "--";
+    if (Math.abs(num) < 3) {
         return "维持原有水平";
     }
     if (num > 0) {

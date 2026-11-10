@@ -4,6 +4,7 @@ import {
     resolveSizingMetrics,
     getPeakDemandText,
     formatCurrency,
+    formatNumber,
 } from "./lightResult.js";
 
 test("V2 结果优先使用新增容量与新口径收益", () => {
@@ -71,4 +72,38 @@ test("需量与金额格式化", () => {
     assert.equal(getPeakDemandText(5), "增加 5.00%");
     assert.equal(formatCurrency(336812.45), "33.68 万");
     assert.equal(formatCurrency(9999), "9999.00");
+});
+
+test("mysql2 DECIMAL 字符串输入按数值解析", () => {
+    const metrics = resolveSizingMetrics({
+        new_pv_capacity_kw: "920.0000",
+        annual_net_cashflow: "336812.45",
+        new_project_investment: "3044000.00",
+        ROI: "0.0865",
+        simple_payback_years: "8.7421",
+        investment_recommended: 1,
+    });
+    assert.equal(metrics.newPv, 920);
+    assert.equal(metrics.annualNetCashflow, 336812.45);
+    assert.equal(metrics.roiPercent.toFixed(2), "8.65");
+    assert.equal(metrics.paybackYears, 8.7421);
+});
+
+test("不建议投资且有投资额时不对负现金流推导 ROI 与回收期", () => {
+    const metrics = resolveSizingMetrics({
+        investment_recommended: false,
+        roi_percent: null,
+        ROI: null,
+        new_project_investment: 3044000,
+        annual_net_cashflow: -18320,
+    });
+    assert.equal(metrics.roiPercent, null);
+    assert.equal(metrics.paybackYears, null);
+});
+
+test("格式化边界处理空值、负数与非有限数值", () => {
+    assert.equal(formatNumber(null), "--");
+    assert.equal(formatCurrency(null), "--");
+    assert.equal(formatCurrency(-336812.45), "-33.68 万");
+    assert.equal(getPeakDemandText(null), "--");
 });
