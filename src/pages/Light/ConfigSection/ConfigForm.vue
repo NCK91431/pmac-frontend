@@ -1,5 +1,113 @@
 <template>
     <div class="config-form card border-0 shadow-sm p-3 h-100">
+        <!-- 投资模式 -->
+        <div class="config-section">
+            <div class="section-header">
+                <h5 class="section-title">
+                    <i class="bi bi-diagram-3 me-2"></i>投资模式
+                    <span class="badge bg-primary ms-2">必填</span>
+                </h5>
+            </div>
+            <div class="section-content">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">本次投资范围</label>
+                            <select
+                                v-model="form.investment_mode"
+                                class="form-select"
+                            >
+                                <option value="pv_storage">光储都投</option>
+                                <option value="pv_only">只投光伏</option>
+                                <option value="storage_only">只投储能</option>
+                            </select>
+                            <div class="form-text text-muted small">
+                                仅控制本次新增设备，已有光储仍参与运行优化
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >负荷数据单位</label
+                            >
+                            <select
+                                v-model="form.load_unit"
+                                class="form-select"
+                            >
+                                <option value="MW">兆瓦（MW）</option>
+                                <option value="kW">千瓦（kW）</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 已有设备 -->
+        <div class="config-section">
+            <div class="section-header">
+                <h5 class="section-title">
+                    <i class="bi bi-hdd-stack me-2"></i>已有设备
+                    <span class="badge bg-secondary ms-2">选填</span>
+                </h5>
+            </div>
+            <div class="section-content">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >已有光伏容量 (kWp)</label
+                            >
+                            <input
+                                type="number"
+                                v-model.number="form.existing_pv_capacity_kw"
+                                class="form-control"
+                                placeholder="没有则填 0"
+                                min="0"
+                                step="any"
+                            />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >已有储能容量 (kWh)</label
+                            >
+                            <input
+                                type="number"
+                                v-model.number="
+                                    form.existing_storage_capacity_kwh
+                                "
+                                class="form-control"
+                                placeholder="没有则填 0"
+                                min="0"
+                                step="any"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >已有储能额定功率 (kW)</label
+                            >
+                            <input
+                                type="number"
+                                v-model.number="form.existing_storage_power_kw"
+                                class="form-control"
+                                placeholder="容量为 0 时此处必须为 0"
+                                min="0"
+                                step="any"
+                                :disabled="!form.existing_storage_capacity_kwh"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- 基础配置模块 -->
         <div class="config-section">
             <div class="section-header">
@@ -110,10 +218,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div
+                        v-if="form.investment_mode !== 'storage_only'"
+                        class="col-md-6"
+                    >
                         <div class="mb-3">
                             <label class="form-label fw-bold optional">
-                                光伏装机上限 (kWp)
+                                本次新增光伏上限 (kWp)
                             </label>
                             <div class="input-with-default">
                                 <input
@@ -245,10 +356,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div
+                        v-if="form.investment_mode !== 'pv_only'"
+                        class="col-md-6"
+                    >
                         <div class="mb-3">
                             <label class="form-label fw-bold optional"
-                                >储能装机容量上限 (kWh)</label
+                                >本次新增储能上限 (kWh)</label
                             >
                             <div class="input-with-default">
                                 <input
@@ -415,6 +529,135 @@
                 </div>
             </div>
         </div>
+        <!-- 工程约束 -->
+        <div class="config-section">
+            <div class="section-header">
+                <h5 class="section-title">
+                    <i class="bi bi-sliders2 me-2"></i>工程约束
+                    <span class="badge bg-secondary ms-2">选填</span>
+                </h5>
+            </div>
+            <div class="section-content">
+                <div class="row">
+                    <div
+                        v-if="form.investment_mode !== 'storage_only'"
+                        class="col-md-6"
+                    >
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >最小新增光伏单元 (kWp)</label
+                            >
+                            <input
+                                type="number"
+                                v-model.number="form.new_pv_min_capacity_kw"
+                                class="form-control"
+                                placeholder="默认 0"
+                                min="0"
+                                step="any"
+                            />
+                        </div>
+                    </div>
+                    <div
+                        v-if="form.investment_mode !== 'pv_only'"
+                        class="col-md-6"
+                    >
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >最小新增储能单元 (kWh)</label
+                            >
+                            <input
+                                type="number"
+                                v-model.number="
+                                    form.new_storage_min_capacity_kwh
+                                "
+                                class="form-control"
+                                placeholder="默认 0"
+                                min="0"
+                                step="any"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >初始 SOC</label
+                            >
+                            <input
+                                type="number"
+                                v-model.number="form.initial_soc"
+                                class="form-control"
+                                min="0.05"
+                                max="0.95"
+                                step="0.01"
+                            />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >SOC 下限</label
+                            >
+                            <input
+                                type="number"
+                                v-model.number="form.soc_min"
+                                class="form-control"
+                                min="0"
+                                max="1"
+                                step="0.01"
+                            />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >SOC 上限</label
+                            >
+                            <input
+                                type="number"
+                                v-model.number="form.soc_max"
+                                class="form-control"
+                                min="0"
+                                max="1"
+                                step="0.01"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >允许电网给储能充电</label
+                            >
+                            <select
+                                v-model="form.allow_grid_charge"
+                                class="form-select"
+                            >
+                                <option :value="true">是</option>
+                                <option :value="false">否</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold optional"
+                                >经济性不足时允许返回不投资</label
+                            >
+                            <select
+                                v-model="form.allow_no_investment"
+                                class="form-select"
+                            >
+                                <option :value="true">是</option>
+                                <option :value="false">否</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- 其他配置 -->
         <div class="config-section">
             <div class="section-header">
@@ -568,6 +811,37 @@ const onHasLoanChange = () => {
     }
 };
 
+// 投资模式联动：把当前模式不投的设备上限归零，切回时恢复默认
+watch(
+    () => form.value.investment_mode,
+    (mode) => {
+        if (mode === "pv_only") {
+            form.value.storage_max_capacity = 0;
+            form.value.new_storage_min_capacity_kwh = 0;
+        } else if (mode === "storage_only") {
+            form.value.pv_max_capacity = 0;
+            form.value.new_pv_min_capacity_kw = 0;
+        } else {
+            if (!form.value.pv_max_capacity) {
+                form.value.pv_max_capacity = 9999;
+            }
+            if (!form.value.storage_max_capacity) {
+                form.value.storage_max_capacity = 9999;
+            }
+        }
+    }
+);
+
+// 已有储能容量为 0 时，功率必须为 0
+watch(
+    () => form.value.existing_storage_capacity_kwh,
+    (capacity) => {
+        if (!capacity) {
+            form.value.existing_storage_power_kw = 0;
+        }
+    }
+);
+
 onMounted(async () => {
     try {
         const response = await request.get("/api/locationtree");
@@ -613,6 +887,32 @@ onMounted(async () => {
         form.value.loan_annual_rate = 0.05;
     // 贷款年限默认8
     if (form.value.loan_term === undefined) form.value.loan_term = 8;
+
+    /* ----- V2 投资模式 / 已有设备 ----- */
+    if (form.value.investment_mode === undefined) {
+        form.value.investment_mode = "pv_storage";
+    }
+    if (form.value.load_unit === undefined) {
+        form.value.load_unit = "MW";
+    }
+    if (form.value.existing_pv_capacity_kw === undefined) {
+        form.value.existing_pv_capacity_kw = 0;
+    }
+    if (form.value.existing_storage_capacity_kwh === undefined) {
+        form.value.existing_storage_capacity_kwh = 0;
+    }
+    if (form.value.existing_storage_power_kw === undefined) {
+        form.value.existing_storage_power_kw = 0;
+    }
+    if (form.value.initial_soc === undefined) form.value.initial_soc = 0.5;
+    if (form.value.soc_min === undefined) form.value.soc_min = 0.05;
+    if (form.value.soc_max === undefined) form.value.soc_max = 0.95;
+    if (form.value.allow_grid_charge === undefined) {
+        form.value.allow_grid_charge = true;
+    }
+    if (form.value.allow_no_investment === undefined) {
+        form.value.allow_no_investment = true;
+    }
 
     /* ----- 其他 ---- */
     // 贴现率默认0.08
