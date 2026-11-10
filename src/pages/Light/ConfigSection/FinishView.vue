@@ -84,9 +84,9 @@
                         </div>
                         <div class="config-item">
                             <span class="config-label">装机上限</span>
-                            <span class="config-value"
-                                >{{ pv_max_capacity_text }} kWp</span
-                            >
+                            <span class="config-value">{{
+                                pv_max_capacity_text
+                            }}</span>
                         </div>
                         <div class="config-item">
                             <span class="config-label">是否上网</span>
@@ -130,10 +130,9 @@
                         </div>
                         <div class="config-item">
                             <span class="config-label">装机上限</span>
-                            <span class="config-value"
-                                >{{ storage_max_capacity_text }}
-                                kWh</span
-                            >
+                            <span class="config-value">{{
+                                storage_max_capacity_text
+                            }}</span>
                         </div>
                         <div class="config-item">
                             <span class="config-label">功率容量配比</span>
@@ -349,7 +348,10 @@ const pv_depreciation_years = computed(
 const pv_max_capacity = computed(() => formData.value.pv_max_capacity);
 const pv_max_capacity_text = computed(() => {
     const value = pv_max_capacity.value;
-    return value === 0 || value === "0" ? "不新增" : value || "无限制";
+    if (value === null || value === undefined || value === "") {
+        return "无限制";
+    }
+    return Number(value) === 0 ? "不新增" : `${value} kWp`;
 });
 const pv_sell_grid = computed(() => formData.value.pv_sell_grid == "true");
 const sell_price = computed(() => formData.value.sell_price || 0);
@@ -367,7 +369,10 @@ const storage_max_capacity = computed(
 );
 const storage_max_capacity_text = computed(() => {
     const value = storage_max_capacity.value;
-    return value === 0 || value === "0" ? "不新增" : value || "无限制";
+    if (value === null || value === undefined || value === "") {
+        return "无限制";
+    }
+    return Number(value) === 0 ? "不新增" : `${value} kWh`;
 });
 const storage_power_capacity_ratio = computed(
     () => formData.value.storage_power_capacity_ratio || 0
