@@ -44,7 +44,23 @@
                     {{ formatDate(record.created_at) }}
                 </div>
                 <div class="col-location">
-                    {{ record.location }}
+                    <div>{{ record.location }}</div>
+                    <el-tag
+                        v-if="record.investment_mode"
+                        size="small"
+                        type="info"
+                        class="ms-1"
+                    >
+                        {{ modeLabel(record.investment_mode) }}
+                    </el-tag>
+                    <el-tag
+                        v-if="record.investment_recommended === 0"
+                        size="small"
+                        type="warning"
+                        class="ms-1"
+                    >
+                        不建议投资
+                    </el-tag>
                 </div>
                 <div class="col-price">
                     {{ formatFloat(record.demand_price) }}
@@ -141,6 +157,16 @@ function formatFloat(num) {
         }
     }
     return num.toFixed(2);
+}
+
+function modeLabel(mode) {
+    return (
+        {
+            pv_storage: "光储都投",
+            pv_only: "只投光伏",
+            storage_only: "只投储能",
+        }[mode] || mode
+    );
 }
 
 // 日期格式化

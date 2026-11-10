@@ -34,6 +34,38 @@
                                 >{{ demand_price }} 元/kW·月</span
                             >
                         </div>
+                        <div class="config-item">
+                            <span class="config-label">投资模式</span>
+                            <span class="config-value">{{
+                                investment_mode_text
+                            }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-category">
+                    <h6 class="category-title">
+                        <i class="bi bi-hdd-stack me-2"></i>已有设备
+                    </h6>
+                    <div class="config-list">
+                        <div class="config-item">
+                            <span class="config-label">已有光伏容量</span>
+                            <span class="config-value"
+                                >{{ existing_pv_capacity_kw }} kWp</span
+                            >
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">已有储能容量</span>
+                            <span class="config-value"
+                                >{{ existing_storage_capacity_kwh }} kWh</span
+                            >
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">已有储能功率</span>
+                            <span class="config-value"
+                                >{{ existing_storage_power_kw }} kW</span
+                            >
+                        </div>
                     </div>
                 </div>
 
@@ -58,7 +90,7 @@
                         <div class="config-item">
                             <span class="config-label">装机上限</span>
                             <span class="config-value"
-                                >{{ pv_max_capacity || "无限制" }} kWp</span
+                                >{{ pv_max_capacity_text }} kWp</span
                             >
                         </div>
                         <div class="config-item">
@@ -103,9 +135,7 @@
                         <div class="config-item">
                             <span class="config-label">装机上限</span>
                             <span class="config-value"
-                                >{{
-                                    storage_max_capacity || "无限制"
-                                }}
+                                >{{ storage_max_capacity_text }}
                                 kWh</span
                             >
                         </div>
@@ -238,12 +268,37 @@ const location = computed(() => {
 
 const demand_price = computed(() => config.value.demand_price || 0);
 
+const investment_mode = computed(
+    () => config.value.investment_mode || "pv_storage"
+);
+const investment_mode_text = computed(
+    () =>
+        ({
+            pv_storage: "光储都投",
+            pv_only: "只投光伏",
+            storage_only: "只投储能",
+        })[investment_mode.value] || "光储都投"
+);
+const existing_pv_capacity_kw = computed(
+    () => config.value.existing_pv_capacity_kw || 0
+);
+const existing_storage_capacity_kwh = computed(
+    () => config.value.existing_storage_capacity_kwh || 0
+);
+const existing_storage_power_kw = computed(
+    () => config.value.existing_storage_power_kw || 0
+);
+
 // 光伏配置
 const pv_cost = computed(() => config.value.pv_cost || 0);
 const pv_depreciation_years = computed(
     () => config.value.pv_depreciation_years || 0
 );
 const pv_max_capacity = computed(() => config.value.pv_max_capacity);
+const pv_max_capacity_text = computed(() => {
+    const value = pv_max_capacity.value;
+    return value === 0 || value === "0" ? "不新增" : value || "无限制";
+});
 const pv_sell_grid = computed(() => config.value.pv_sell_grid || false);
 const sell_price = computed(() => config.value.sell_price || 0);
 
@@ -254,6 +309,10 @@ const storage_depreciation_years = computed(
 );
 const storage_max_cycles = computed(() => config.value.storage_max_cycles || 0);
 const storage_max_capacity = computed(() => config.value.storage_max_capacity);
+const storage_max_capacity_text = computed(() => {
+    const value = storage_max_capacity.value;
+    return value === 0 || value === "0" ? "不新增" : value || "无限制";
+});
 const storage_power_capacity_ratio = computed(
     () => config.value.storage_power_capacity_ratio || 0
 );
