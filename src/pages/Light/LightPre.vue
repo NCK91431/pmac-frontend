@@ -134,6 +134,18 @@ async function handleSubmit(formData, loadFile, priceFile) {
                     type: "warning",
                 }
             );
+        } else if (
+            error.code === "ECONNABORTED" ||
+            (error.message && /timeout/i.test(error.message))
+        ) {
+            ElMessage.error("测算超时，请稍后重试或联系管理员");
+        } else {
+            ElMessage.error(
+                error.response?.data?.details ||
+                    error.response?.data?.error ||
+                    error.message ||
+                    "测算请求失败，请稍后重试"
+            );
         }
     } finally {
         // 隐藏加载状态
