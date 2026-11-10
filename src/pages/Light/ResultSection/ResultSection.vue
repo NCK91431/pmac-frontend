@@ -18,6 +18,22 @@
                 </div>
             </div>
 
+            <div
+                v-if="!metrics.isRecommended"
+                class="no-investment-alert mb-4"
+            >
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <div>
+                    <strong>当前条件下不建议新增投资</strong>
+                    <div v-if="metrics.candidate" class="small mt-1">
+                        候选方案：新增光伏
+                        {{ formatNumber(metrics.candidate.newPv) }} kWp，年净现金流
+                        {{ formatCurrency(metrics.candidate.annualNetCashflow) }}
+                        元/年
+                    </div>
+                </div>
+            </div>
+
             <!-- 预测结果卡片展示 -->
             <div class="results-grid">
                 <!-- 光伏容量 -->
@@ -28,8 +44,12 @@
                     <div class="card-content">
                         <div class="card-label">光伏容量</div>
                         <div class="card-value">
-                            {{ resultData.PV_cap_kw.toFixed(2) }}
+                            {{ formatNumber(metrics.newPv) }}
                             <span class="unit">kWp</span>
+                        </div>
+                        <div class="capacity-breakdown">
+                            已有 {{ formatNumber(metrics.existingPv) }} / 总量
+                            {{ formatNumber(metrics.totalPv) }} kWp
                         </div>
                     </div>
                 </div>
@@ -49,8 +69,14 @@
                                 <div>
                                     <div class="storage-label">储能容量</div>
                                     <div class="storage-value">
-                                        {{ resultData.ESS_cap_kwh.toFixed(2) }}
+                                        {{ formatNumber(metrics.newEss) }}
                                         <span class="unit">kWh</span>
+                                    </div>
+                                    <div class="capacity-breakdown">
+                                        已有
+                                        {{ formatNumber(metrics.existingEss) }} /
+                                        总量
+                                        {{ formatNumber(metrics.totalEss) }}
                                     </div>
                                 </div>
                             </div>
@@ -61,12 +87,14 @@
                                 <div>
                                     <div class="storage-label">最大功率</div>
                                     <div class="storage-value">
-                                        {{
-                                            resultData.P_max_charge_kw.toFixed(
-                                                2
-                                            )
-                                        }}
+                                        {{ formatNumber(metrics.newPower) }}
                                         <span class="unit">kW</span>
+                                    </div>
+                                    <div class="capacity-breakdown">
+                                        已有
+                                        {{ formatNumber(metrics.existingPower) }}
+                                        / 总量
+                                        {{ formatNumber(metrics.totalPower) }}
                                     </div>
                                 </div>
                             </div>
@@ -80,9 +108,9 @@
                         <i class="bi bi-cash-coin"></i>
                     </div>
                     <div class="card-content">
-                        <div class="card-label">总投资成本</div>
+                        <div class="card-label">本次新增投资</div>
                         <div class="card-value">
-                            {{ formatCurrency(resultData.investment_cost) }}
+                            {{ formatCurrency(metrics.newInvestment) }}
                             <span class="unit">元</span>
                         </div>
                     </div>
@@ -96,30 +124,56 @@
                 </h5>
                 <div class="analysis-content">
                     <div class="roi-item">
-                        <div class="roi-label">年节省费用</div>
+                        <div class="roi-label">年净现金流</div>
                         <div class="roi-value">
-                            {{ formatCurrency(resultData.annual_savings) }}
+                            {{ formatCurrency(metrics.annualNetCashflow) }}
                             <span class="unit">元/年</span>
                         </div>
                     </div>
                     <div class="roi-item">
                         <div class="roi-label">投资回收期</div>
                         <div class="roi-value">
-                            {{ calculatePaybackPeriod() }}
+                            {{
+                                metrics.paybackYears === null
+                                    ? "N/A"
+                                    : formatNumber(metrics.paybackYears, 1)
+                            }}
                             <span class="unit">年</span>
                         </div>
                     </div>
                     <div class="roi-item">
                         <div class="roi-label">年化投资回报率</div>
                         <div class="roi-value">
-                            {{ calculateROI() }}<span class="unit">%</span>
+                            {{
+                                metrics.roiPercent === null
+                                    ? "N/A"
+                                    : formatNumber(metrics.roiPercent)
+                            }}<span class="unit">%</span>
                         </div>
                     </div>
                     <div class="roi-item">
                         <div class="roi-label">最大需量变化趋势</div>
-                        <div class="roi-value" :class="getPeakDemandClass()">
-                            <i :class="getPeakDemandIcon()" class="me-2"></i>
-                            {{ getPeakDemandText() }}
+                        <div
+                            class="roi-value"
+                            :class="
+                                getPeakDemandClass(
+                                    metrics.demandChangePercent
+                                )
+                            "
+                        >
+                            <i
+                                :class="
+                                    getPeakDemandIcon(
+                                        metrics.demandChangePercent
+                                    )
+                                "
+                                class="me-2"
+                            ></i>
+                            {{
+                                getPeakDemandText(
+                                    metrics.demandChangePercent
+                                )
+                            }}
                         </div>
                     </div>
                 </div>
@@ -151,6 +205,14 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import Case from "./Case.vue";
 import request from "@/utils/request";
 import { useRouter } from "vue-router";
+import {
+    resolveSizingMetrics,
+    formatCurrency,
+    formatNumber,
+    getPeakDemandClass,
+    getPeakDemandIcon,
+    getPeakDemandText,
+} from "../utils/lightResult";
 const user = inject("user"); //注入全局用户状态
 const router = useRouter();
 
@@ -160,6 +222,7 @@ const forecastStore = useLightStore();
 
 const resultData = computed(() => forecastStore.responseData.resultData);
 const responseData = computed(() => forecastStore.responseData);
+const metrics = computed(() => resolveSizingMetrics(resultData.value));
 
 const caseData = computed(() => {
     return {
@@ -194,82 +257,6 @@ const tipMessage = computed(() => {
 });
 
 /*------------辅助函数------------*/
-// 格式化货币显示
-function formatCurrency(value) {
-    if (value >= 10000) {
-        return (value / 10000).toFixed(2) + " 万";
-    }
-    return value.toFixed(2);
-}
-
-// 计算投资回收期（年）
-function calculatePaybackPeriod() {
-    if (
-        !resultData.value.annual_savings ||
-        resultData.value.annual_savings <= 0
-    )
-        return "N/A";
-    return (
-        resultData.value.investment_cost / resultData.value.annual_savings
-    ).toFixed(1);
-}
-
-// 计算年化投资回报率
-
-function calculateROI() {
-    if (
-        !resultData.value.investment_cost ||
-        resultData.value.investment_cost <= 0
-    )
-        return "N/A";
-
-    const ratio =
-        resultData.value.annual_savings / resultData.value.investment_cost;
-    const percentage = ratio * 100;
-
-    const formatter = new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
-
-    return formatter.format(percentage) + " ";
-}
-/* -------------------- 最大需量变化趋势 -------------------- */
-// 获取最大需量变化趋势的样式类
-function getPeakDemandClass() {
-    const value = resultData.value.daily_peak;
-    if (Math.abs(value) < 3) {
-        return "peak-stable";
-    } else if (value > 0) {
-        return "peak-increase";
-    } else {
-        return "peak-decrease";
-    }
-}
-
-// 获取最大需量变化趋势的图标
-function getPeakDemandIcon() {
-    const value = resultData.value.daily_peak;
-    if (Math.abs(value) < 3) {
-        return "bi bi-dash-circle";
-    } else if (value > 0) {
-        return "bi bi-arrow-up-circle";
-    } else {
-        return "bi bi-arrow-down-circle";
-    }
-}
-
-// 获取最大需量变化趋势的文本
-function getPeakDemandText() {
-    const value = resultData.value.daily_peak;
-    if (Math.abs(value) < 3) {
-        return "维持原有水平";
-    } else if (value > 0) {
-        return `增加 ${Math.abs(value).toFixed(2)}%`;
-    } else {
-        return `降低 ${Math.abs(value).toFixed(2)}%`;
-    }
-}
 
 /* ------------------------------ 下载结果Excel ------------------------------ */
 const downloadResultExcel = async () => {
@@ -659,5 +646,28 @@ const downloadResultExcel = async () => {
     .analysis-content {
         grid-template-columns: 1fr !important;
     }
+}
+
+.no-investment-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #fff7e6;
+    border: 1px solid #ffd591;
+    color: #7a4b00;
+
+    i {
+        color: #fa8c16;
+        font-size: 18px;
+        margin-top: 2px;
+    }
+}
+
+.capacity-breakdown {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #6c757d;
 }
 </style>

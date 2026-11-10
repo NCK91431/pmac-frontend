@@ -17,6 +17,21 @@
                     <div class="tip-text" v-html="tipMessage"></div>
                 </div>
             </div>
+            <div
+                v-if="!metrics.isRecommended"
+                class="no-investment-alert mb-4"
+            >
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <div>
+                    <strong>当前条件下不建议新增投资</strong>
+                    <div v-if="metrics.candidate" class="small mt-1">
+                        候选方案：新增光伏
+                        {{ formatNumber(metrics.candidate.newPv) }} kWp，年净现金流
+                        {{ formatCurrency(metrics.candidate.annualNetCashflow) }}
+                        元/年
+                    </div>
+                </div>
+            </div>
             <!-- 预测结果卡片展示 -->
             <div class="results-grid">
                 <!-- 光伏容量 -->
@@ -27,8 +42,12 @@
                     <div class="card-content">
                         <div class="card-label">光伏容量</div>
                         <div class="card-value">
-                            {{ formatNumber(resultData.PV_cap_kw) }}
+                            {{ formatNumber(metrics.newPv) }}
                             <span class="unit">kWp</span>
+                        </div>
+                        <div class="capacity-breakdown">
+                            已有 {{ formatNumber(metrics.existingPv) }} / 总量
+                            {{ formatNumber(metrics.totalPv) }} kWp
                         </div>
                     </div>
                 </div>
@@ -48,10 +67,14 @@
                                 <div>
                                     <div class="storage-label">储能容量</div>
                                     <div class="storage-value">
-                                        {{
-                                            formatNumber(resultData.ESS_cap_kwh)
-                                        }}
+                                        {{ formatNumber(metrics.newEss) }}
                                         <span class="unit">kWh</span>
+                                    </div>
+                                    <div class="capacity-breakdown">
+                                        已有
+                                        {{ formatNumber(metrics.existingEss) }} /
+                                        总量
+                                        {{ formatNumber(metrics.totalEss) }}
                                     </div>
                                 </div>
                             </div>
@@ -62,12 +85,14 @@
                                 <div>
                                     <div class="storage-label">最大功率</div>
                                     <div class="storage-value">
-                                        {{
-                                            formatNumber(
-                                                resultData.P_max_charge_kw
-                                            )
-                                        }}
+                                        {{ formatNumber(metrics.newPower) }}
                                         <span class="unit">kW</span>
+                                    </div>
+                                    <div class="capacity-breakdown">
+                                        已有
+                                        {{ formatNumber(metrics.existingPower) }}
+                                        / 总量
+                                        {{ formatNumber(metrics.totalPower) }}
                                     </div>
                                 </div>
                             </div>
@@ -81,9 +106,9 @@
                         <i class="bi bi-cash-coin"></i>
                     </div>
                     <div class="card-content">
-                        <div class="card-label">总投资成本</div>
+                        <div class="card-label">本次新增投资</div>
                         <div class="card-value">
-                            {{ formatCurrency(resultData.investment_cost) }}
+                            {{ formatCurrency(metrics.newInvestment) }}
                             <span class="unit">元</span>
                         </div>
                     </div>
@@ -97,30 +122,56 @@
                 </h5>
                 <div class="analysis-content">
                     <div class="roi-item">
-                        <div class="roi-label">年节省费用</div>
+                        <div class="roi-label">年净现金流</div>
                         <div class="roi-value">
-                            {{ formatCurrency(resultData.annual_savings) }}
+                            {{ formatCurrency(metrics.annualNetCashflow) }}
                             <span class="unit">元/年</span>
                         </div>
                     </div>
                     <div class="roi-item">
                         <div class="roi-label">投资回收期</div>
                         <div class="roi-value">
-                            {{ calculatePaybackPeriod() }}
+                            {{
+                                metrics.paybackYears === null
+                                    ? "N/A"
+                                    : formatNumber(metrics.paybackYears, 1)
+                            }}
                             <span class="unit">年</span>
                         </div>
                     </div>
                     <div class="roi-item">
                         <div class="roi-label">年化投资回报率</div>
                         <div class="roi-value">
-                            {{ calculateROI() }}<span class="unit">%</span>
+                            {{
+                                metrics.roiPercent === null
+                                    ? "N/A"
+                                    : formatNumber(metrics.roiPercent)
+                            }}<span class="unit">%</span>
                         </div>
                     </div>
                     <div class="roi-item">
                         <div class="roi-label">最大需量变化趋势</div>
-                        <div class="roi-value" :class="getPeakDemandClass()">
-                            <i :class="getPeakDemandIcon()" class="me-2"></i>
-                            {{ getPeakDemandText() }}
+                        <div
+                            class="roi-value"
+                            :class="
+                                getPeakDemandClass(
+                                    metrics.demandChangePercent
+                                )
+                            "
+                        >
+                            <i
+                                :class="
+                                    getPeakDemandIcon(
+                                        metrics.demandChangePercent
+                                    )
+                                "
+                                class="me-2"
+                            ></i>
+                            {{
+                                getPeakDemandText(
+                                    metrics.demandChangePercent
+                                )
+                            }}
                         </div>
                     </div>
                 </div>
@@ -156,6 +207,14 @@ import request from "@/utils/request";
 import { saveAs } from "file-saver";
 import { useLightStore } from "@/store/light";
 import Case from "../ResultSection/Case.vue";
+import {
+    resolveSizingMetrics,
+    formatCurrency,
+    formatNumber,
+    getPeakDemandClass,
+    getPeakDemandIcon,
+    getPeakDemandText,
+} from "../utils/lightResult";
 const forecastStore = useLightStore();
 const activeHistoryRecordId = computed(
     () => forecastStore.activeHistoryRecordId
@@ -172,6 +231,8 @@ const resultData = ref({
 });
 const load_days = ref(0);
 
+const metrics = computed(() => resolveSizingMetrics(resultData.value));
+
 async function getRecord() {
     const id = activeHistoryRecordId.value;
     if (!id) {
@@ -183,6 +244,34 @@ async function getRecord() {
         if (response.data.success) {
             resultData.value = {
                 id: response.data.id,
+                api_version: response.data.api_version,
+                investment_mode: response.data.investment_mode,
+                investment_recommended: response.data.investment_recommended,
+                existing_pv_capacity_kw:
+                    Number(response.data.existing_pv_capacity_kw) || 0,
+                existing_storage_capacity_kwh:
+                    Number(response.data.existing_storage_capacity_kwh) || 0,
+                existing_storage_power_kw:
+                    Number(response.data.existing_storage_power_kw) || 0,
+                new_pv_capacity_kw:
+                    Number(response.data.new_pv_capacity_kw) || 0,
+                new_storage_capacity_kwh:
+                    Number(response.data.new_storage_capacity_kwh) || 0,
+                new_storage_power_kw:
+                    Number(response.data.new_storage_power_kw) || 0,
+                total_pv_capacity_kw:
+                    Number(response.data.total_pv_capacity_kw) || 0,
+                total_storage_capacity_kwh:
+                    Number(response.data.total_storage_capacity_kwh) || 0,
+                total_storage_power_kw:
+                    Number(response.data.total_storage_power_kw) || 0,
+                annual_net_cashflow:
+                    Number(response.data.annual_net_cashflow) || 0,
+                new_project_investment:
+                    Number(response.data.new_project_investment) || 0,
+                demand_change_percent:
+                    Number(response.data.demand_change_percent) || 0,
+                candidate_project: response.data.candidate_project,
                 ESS_cap_kwh: Number(response.data.ESS_cap_kwh) || 0,
                 PV_cap_kw: Number(response.data.PV_cap_kw) || 0,
                 P_max_charge_kw: Number(response.data.P_max_charge_kw) || 0,
@@ -191,6 +280,11 @@ async function getRecord() {
                     Number(response.data.daily_operation_cost) || 0,
                 investment_cost: Number(response.data.investment_cost) || 0,
                 daily_peak: Number(response.data.daily_peak) || 0,
+                ROI: response.data.ROI == null ? null : Number(response.data.ROI),
+                simple_payback_years:
+                    response.data.simple_payback_years == null
+                        ? null
+                        : Number(response.data.simple_payback_years),
                 case_data: response.data.case_data,
             };
             load_days.value = response.data.case_data.load_days;
@@ -236,91 +330,6 @@ const tipMessage = computed(() => {
 });
 
 /*------------辅助函数------------*/
-
-// 新增安全格式化数字方法
-function formatNumber(value, fractionDigits = 2) {
-    if (typeof value === "number" && !isNaN(value)) {
-        return value.toFixed(fractionDigits);
-    }
-    return "--"; // 或返回空字符串/加载状态
-}
-
-// 格式化货币显示
-function formatCurrency(value) {
-    if (value >= 10000) {
-        return (value / 10000).toFixed(2) + "万";
-    }
-    return value.toFixed(2);
-}
-
-// 计算投资回收期（年）
-function calculatePaybackPeriod() {
-    if (
-        !resultData.value.annual_savings ||
-        resultData.value.annual_savings <= 0
-    )
-        return "N/A";
-    return (
-        resultData.value.investment_cost / resultData.value.annual_savings
-    ).toFixed(1);
-}
-
-// 计算年化投资回报率
-
-function calculateROI() {
-    if (
-        !resultData.value.investment_cost ||
-        resultData.value.investment_cost <= 0
-    )
-        return "N/A";
-
-    const ratio =
-        resultData.value.annual_savings / resultData.value.investment_cost;
-    const percentage = ratio * 100;
-
-    const formatter = new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
-
-    return formatter.format(percentage) + " ";
-}
-/* -------------------- 最大需量变化趋势 -------------------- */
-// 获取最大需量变化趋势的样式类
-function getPeakDemandClass() {
-    const value = resultData.value.daily_peak;
-    if (Math.abs(value) < 3) {
-        return "peak-stable";
-    } else if (value > 0) {
-        return "peak-increase";
-    } else {
-        return "peak-decrease";
-    }
-}
-
-// 获取最大需量变化趋势的图标
-function getPeakDemandIcon() {
-    const value = resultData.value.daily_peak;
-    if (Math.abs(value) < 3) {
-        return "bi bi-dash-circle";
-    } else if (value > 0) {
-        return "bi bi-arrow-up-circle";
-    } else {
-        return "bi bi-arrow-down-circle";
-    }
-}
-
-// 获取最大需量变化趋势的文本
-function getPeakDemandText() {
-    const value = resultData.value.daily_peak;
-    if (Math.abs(value) < 3) {
-        return "维持原有水平";
-    } else if (value > 0) {
-        return `增加 ${Math.abs(value).toFixed(2)}%`;
-    } else {
-        return `降低 ${Math.abs(value).toFixed(2)}%`;
-    }
-}
 
 // 下载结果Excel
 const downloadResultExcel = async () => {
@@ -685,5 +694,28 @@ const downloadResultExcel = async () => {
     .analysis-content {
         grid-template-columns: 1fr !important;
     }
+}
+
+.no-investment-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #fff7e6;
+    border: 1px solid #ffd591;
+    color: #7a4b00;
+
+    i {
+        color: #fa8c16;
+        font-size: 18px;
+        margin-top: 2px;
+    }
+}
+
+.capacity-breakdown {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #6c757d;
 }
 </style>
