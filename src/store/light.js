@@ -38,6 +38,22 @@ export const useLightStore = defineStore("light", {
             loan_amount: 0, //	贷款金额
             loan_annual_rate: 0.05, // 贷款年利率
             loan_term: 8, // 贷款期限
+
+            /* 投资模式与已有设备 (V2.0) */
+            investment_mode: "pv_storage",
+            existing_pv_capacity_kw: 0,
+            existing_storage_capacity_kwh: 0,
+            existing_storage_power_kw: 0,
+
+            /* 工程约束 (V2.0) */
+            new_pv_min_capacity_kw: 0,
+            new_storage_min_capacity_kwh: 0,
+            initial_soc: 0.5,
+            soc_min: 0.05,
+            soc_max: 0.95,
+            allow_grid_charge: true,
+            allow_no_investment: true,
+            load_unit: "MW",
         },
 
         // 两个文件
@@ -54,12 +70,26 @@ export const useLightStore = defineStore("light", {
 
     getters: {
         // 表单验证状态
-        isValid: (state) =>
-            state.formData.location &&
-            state.formData.storage_cost &&
-            state.formData.pv_cost &&
-            state.formData.discount_rate &&
-            state.formData.tax_rate >= 0,
+        isValid: (state) => {
+            const f = state.formData;
+            const base =
+                Boolean(f.location) &&
+                Number(f.storage_cost) > 0 &&
+                Number(f.pv_cost) > 0 &&
+                f.discount_rate !== "" &&
+                Number(f.tax_rate) >= 0;
+            if (!base) return false;
+            if (f.investment_mode === "pv_only") {
+                return Number(f.pv_max_capacity) > 0;
+            }
+            if (f.investment_mode === "storage_only") {
+                return Number(f.storage_max_capacity) > 0;
+            }
+            return (
+                Number(f.pv_max_capacity) > 0 &&
+                Number(f.storage_max_capacity) > 0
+            );
+        },
 
         // 文件上传状态
         hasFile: (state) =>
@@ -125,6 +155,18 @@ export const useLightStore = defineStore("light", {
                 pv_sell_grid: false,
                 sell_price: 0,
                 max_sell_ratio: 50,
+                investment_mode: "pv_storage",
+                existing_pv_capacity_kw: 0,
+                existing_storage_capacity_kwh: 0,
+                existing_storage_power_kw: 0,
+                new_pv_min_capacity_kw: 0,
+                new_storage_min_capacity_kwh: 0,
+                initial_soc: 0.5,
+                soc_min: 0.05,
+                soc_max: 0.95,
+                allow_grid_charge: true,
+                allow_no_investment: true,
+                load_unit: "MW",
             };
             this.uploadedLoadFile = null;
             this.uploadedPriceFile = null;
@@ -143,11 +185,18 @@ export const useLightStore = defineStore("light", {
         setCompleted(responseData) {
             const normalizedData = { ...responseData };
             if (normalizedData.formData) {
-                if (typeof normalizedData.formData.location === "string") {
+                const loc = normalizedData.formData.location;
+                if (typeof loc === "string") {
                     try {
-                        normalizedData.formData.location = JSON.parse(normalizedData.formData.location);
+                        const parsed = JSON.parse(loc);
+                        normalizedData.formData.location = Array.isArray(parsed)
+                            ? parsed
+                            : [loc];
                     } catch {
-                        normalizedData.formData.location = [];
+                        normalizedData.formData.location = loc
+                            .split(",")
+                            .map((item) => item.trim())
+                            .filter(Boolean);
                     }
                 }
             }
