@@ -79,6 +79,10 @@
                                 v-model.number="
                                     form.existing_storage_capacity_kwh
                                 "
+                                @blur="
+                                    form.existing_storage_capacity_kwh =
+                                        form.existing_storage_capacity_kwh || 0
+                                "
                                 class="form-control"
                                 placeholder="没有则填 0"
                                 min="0"
@@ -815,20 +819,16 @@ const onHasLoanChange = () => {
 watch(
     () => form.value.investment_mode,
     (mode) => {
-        if (mode === "pv_only") {
-            form.value.storage_max_capacity = 0;
-            form.value.new_storage_min_capacity_kwh = 0;
-        } else if (mode === "storage_only") {
-            form.value.pv_max_capacity = 0;
-            form.value.new_pv_min_capacity_kw = 0;
-        } else {
-            if (!form.value.pv_max_capacity) {
-                form.value.pv_max_capacity = 9999;
-            }
-            if (!form.value.storage_max_capacity) {
-                form.value.storage_max_capacity = 9999;
-            }
-        }
+        const wantPv = mode !== "storage_only";
+        const wantStorage = mode !== "pv_only";
+        form.value.pv_max_capacity = wantPv
+            ? form.value.pv_max_capacity || 9999
+            : 0;
+        form.value.storage_max_capacity = wantStorage
+            ? form.value.storage_max_capacity || 9999
+            : 0;
+        if (!wantPv) form.value.new_pv_min_capacity_kw = 0;
+        if (!wantStorage) form.value.new_storage_min_capacity_kwh = 0;
     }
 );
 
@@ -836,7 +836,7 @@ watch(
 watch(
     () => form.value.existing_storage_capacity_kwh,
     (capacity) => {
-        if (!capacity) {
+        if (capacity === 0 || capacity === "0") {
             form.value.existing_storage_power_kw = 0;
         }
     }
@@ -907,6 +907,12 @@ onMounted(async () => {
     if (form.value.initial_soc === undefined) form.value.initial_soc = 0.5;
     if (form.value.soc_min === undefined) form.value.soc_min = 0.05;
     if (form.value.soc_max === undefined) form.value.soc_max = 0.95;
+    if (form.value.new_pv_min_capacity_kw === undefined) {
+        form.value.new_pv_min_capacity_kw = 0;
+    }
+    if (form.value.new_storage_min_capacity_kwh === undefined) {
+        form.value.new_storage_min_capacity_kwh = 0;
+    }
     if (form.value.allow_grid_charge === undefined) {
         form.value.allow_grid_charge = true;
     }
