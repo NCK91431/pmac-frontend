@@ -49,7 +49,11 @@
                         </div>
                         <small class="text-muted">
                             第一列为日期列，第二列开始为0:00-23:00的24小时负荷数据
-                            <br />负荷单位为兆瓦（MW）
+                            <br />负荷单位为{{
+                                form.load_unit === "kW"
+                                    ? "千瓦（kW）"
+                                    : "兆瓦（MW）"
+                            }}
                         </small>
                     </div>
                 </div>
@@ -88,14 +92,7 @@
                             </div>
                         </div>
                         <!-- 文件预览 -->
-                        <div
-                            class="file-info-card"
-                            @click="downloadUploadExcel"
-                        >
-                            <!-- 添加下载指示器 -->
-                            <div class="download-indicator">
-                                <i class="bi bi-download"></i>
-                            </div>
+                        <div class="file-info-card">
                             <div class="file-details">
                                 <div class="file-icon">
                                     <i class="bi bi-file-earmark-excel"></i>
@@ -219,14 +216,7 @@
                             </div>
                         </div>
                         <!-- 文件预览 -->
-                        <div
-                            class="file-info-card"
-                            @click="downloadUploadExcel"
-                        >
-                            <!-- 添加下载指示器 -->
-                            <div class="download-indicator">
-                                <i class="bi bi-download"></i>
-                            </div>
+                        <div class="file-info-card">
                             <div class="file-details">
                                 <div class="file-icon">
                                     <i class="bi bi-file-earmark-excel"></i>
@@ -274,18 +264,10 @@ import request from "@/utils/request";
 import { ElMessage, ElMessageBox } from "element-plus";
 
 const forecastStore = useLightStore();
+const form = computed(() => forecastStore.formData);
 
 const loadFile = computed(() => forecastStore.uploadedLoadFile);
 const priceFile = computed(() => forecastStore.uploadedPriceFile);
-
-// 处理持续时间变化
-function handleDurationChange(duration) {
-    forecastStore.set_loadDuration(duration);
-    // 如果已经上传了文件，当切换选项时可能需要清除文件
-    if (forecastStore.uploadedLoadFile) {
-        forecastStore.removeFile("load");
-    }
-}
 
 // 监听文件上传变化
 function handleFileChange(uploadFile, fileType) {
@@ -611,22 +593,10 @@ async function getExcelInfo(uploadFile, fileType) {
         padding: 16px;
         margin: 15px 0;
         transition: all 0.3s ease;
-        cursor: pointer;
         position: relative;
         overflow: hidden;
         border: 1px solid #eaeaea;
         box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
-
-        /* 添加下载指示器 */
-        .download-indicator {
-            position: absolute;
-            top: 8px;
-            right: 12px;
-            color: #3498db;
-            font-size: 1rem;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
 
         .file-details {
             display: flex;
@@ -675,10 +645,6 @@ async function getExcelInfo(uploadFile, fileType) {
             transform: translateY(-3px);
             box-shadow: 0 6px 16px rgba(52, 152, 219, 0.2);
             border-color: #3498db;
-
-            .download-indicator {
-                opacity: 1;
-            }
 
             .file-icon {
                 background: linear-gradient(135deg, #d1e7ff, #a3d0fd);
