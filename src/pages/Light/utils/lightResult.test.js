@@ -107,3 +107,13 @@ test("格式化边界处理空值、负数与非有限数值", () => {
     assert.equal(formatCurrency(-336812.45), "-33.68 万");
     assert.equal(getPeakDemandText(null), "--");
 });
+
+test("候选方案为 JSON 字符串时正常解析", () => {
+    const metrics = resolveSizingMetrics({
+        investment_recommended: false,
+        candidate_project:
+            '{"new_pv_capacity_kw": 240, "annual_net_cashflow": -18320}',
+    });
+    assert.equal(metrics.candidate.newPv, 240);
+    assert.equal(metrics.candidate.annualNetCashflow, -18320);
+});

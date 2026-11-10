@@ -253,24 +253,17 @@ async function getRecord() {
                     Number(response.data.existing_storage_capacity_kwh) || 0,
                 existing_storage_power_kw:
                     Number(response.data.existing_storage_power_kw) || 0,
-                new_pv_capacity_kw:
-                    Number(response.data.new_pv_capacity_kw) || 0,
+                new_pv_capacity_kw: response.data.new_pv_capacity_kw,
                 new_storage_capacity_kwh:
-                    Number(response.data.new_storage_capacity_kwh) || 0,
-                new_storage_power_kw:
-                    Number(response.data.new_storage_power_kw) || 0,
-                total_pv_capacity_kw:
-                    Number(response.data.total_pv_capacity_kw) || 0,
+                    response.data.new_storage_capacity_kwh,
+                new_storage_power_kw: response.data.new_storage_power_kw,
+                total_pv_capacity_kw: response.data.total_pv_capacity_kw,
                 total_storage_capacity_kwh:
-                    Number(response.data.total_storage_capacity_kwh) || 0,
-                total_storage_power_kw:
-                    Number(response.data.total_storage_power_kw) || 0,
-                annual_net_cashflow:
-                    Number(response.data.annual_net_cashflow) || 0,
-                new_project_investment:
-                    Number(response.data.new_project_investment) || 0,
-                demand_change_percent:
-                    Number(response.data.demand_change_percent) || 0,
+                    response.data.total_storage_capacity_kwh,
+                total_storage_power_kw: response.data.total_storage_power_kw,
+                annual_net_cashflow: response.data.annual_net_cashflow,
+                new_project_investment: response.data.new_project_investment,
+                demand_change_percent: response.data.demand_change_percent,
                 candidate_project: response.data.candidate_project,
                 ESS_cap_kwh: Number(response.data.ESS_cap_kwh) || 0,
                 PV_cap_kw: Number(response.data.PV_cap_kw) || 0,

@@ -81,7 +81,14 @@ export function resolveSizingMetrics(resultData = {}) {
         paybackYears = newInvestment / annualNetCashflow;
     }
 
-    const candidate = data.candidate_project || null;
+    let candidate = data.candidate_project || null;
+    if (typeof candidate === "string") {
+        try {
+            candidate = JSON.parse(candidate);
+        } catch {
+            candidate = null;
+        }
+    }
     const rec = data.investment_recommended;
 
     return {
