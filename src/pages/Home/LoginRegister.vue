@@ -225,8 +225,8 @@ const sendVerificationCode = async () => {
 
     if (response.data.success) {
       ElMessage.success("验证码已发送");
-      // 开始5分钟倒计时（300秒）
-      countdown.value = 300;
+      // 开始30秒倒计时
+      countdown.value = 30;
       countdownTimer = setInterval(() => {
         countdown.value--;
         if (countdown.value <= 0) {
