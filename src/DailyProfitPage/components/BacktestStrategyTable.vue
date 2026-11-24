@@ -199,23 +199,30 @@ const loadLabel = computed(() =>
   props.loadMethod === "manual" ? "人工评估电量(MWh)" : "算法评估电量(MWh)",
 );
 
-const priceLabel = computed(() =>
-  props.priceMethod === "manual" ? "人工" : "算法",
-);
+const priceLabel = computed(() => {
+  if (props.priceMethod === "manual") return "人工";
+  if (props.priceMethod === "official") return "价差统调版";
+  return "算法";
+});
 
-const spreadDirProp = computed(() =>
-  props.priceMethod === "manual" ? "spread_direction" : "api_spread_direction",
-);
+const spreadDirProp = computed(() => {
+  if (props.priceMethod === "manual") return "spread_direction";
+  if (props.priceMethod === "official") return "official_spread_direction";
+  return "api_spread_direction";
+});
 
-const spreadProbProp = computed(() =>
-  props.priceMethod === "manual"
-    ? "spread_probability"
-    : "api_spread_probability",
-);
+const spreadProbProp = computed(() => {
+  if (props.priceMethod === "manual") return "spread_probability";
+  if (props.priceMethod === "official") return "official_spread_probability";
+  return "api_spread_probability";
+});
 
 function getSpreadDirection(row) {
   if (props.priceMethod === "manual") {
     return row.spread_direction;
+  }
+  if (props.priceMethod === "official") {
+    return row.official_spread_direction;
   }
   return row.api_spread_direction;
 }

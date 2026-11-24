@@ -19,6 +19,9 @@ export const useDailyDeclarationHistoryStore = defineStore('dailyDeclarationHist
 
   const price_forecast = computed(() => record.value?.price_forecast ?? null)
   const load_forecast = computed(() => record.value?.load_forecast ?? null)
+  // 价差官方统调版：来自 official_price_data 表（后端按日期查询）
+  const officialPriceData = computed(() => record.value?.official_price_data ?? null)
+  const officialPriceDataEnabled = computed(() => !!record.value?.official_price_data_enabled)
 
   const strategySummary = computed(() => {
     const periods = record.value?.strategyPeriods ?? []
@@ -70,6 +73,7 @@ export const useDailyDeclarationHistoryStore = defineStore('dailyDeclarationHist
     allSelectedDates, priceComparisonData,
     strategyPeriods, adjustedRatios,
     price_forecast, load_forecast,
+    officialPriceData, officialPriceDataEnabled,
     strategySummary,
     fetchAllDeclaredDates, fetchDeclarers, fetchRecord, deleteRecord,
   }

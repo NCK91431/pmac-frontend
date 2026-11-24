@@ -106,6 +106,8 @@
             "
             :price-forecast="store.price_forecast"
             :load-forecast="store.load_forecast"
+            :official-price-data="store.officialPriceData"
+            :show-official-spread="store.officialPriceDataEnabled"
             :hkd-declaration="store.record?.hkd_declaration"
             :strategy-provider="store.record?.strategy_provider || 'pilot'"
           />

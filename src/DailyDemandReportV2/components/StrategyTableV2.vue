@@ -346,7 +346,10 @@
       </el-table-column>
 
       <!-- 价差官方统调版（表头切换） -->
-      <el-table-column v-if="!isManualInputMode" align="center">
+      <el-table-column
+        v-if="showOfficialSpread && !isManualInputMode"
+        align="center"
+      >
         <template #header>
           <div
             class="evaluation-column-header"
@@ -775,6 +778,10 @@ const props = defineProps({
   submitted: { type: Boolean, default: false },
   priceForecast: { type: Object, default: null },
   loadForecast: { type: Object, default: null },
+  // 价差官方统调版数据（优先于 priceForecast.official_price_data）
+  officialPriceData: { type: Object, default: null },
+  // 是否显示"价差官方统调版"列组
+  showOfficialSpread: { type: Boolean, default: true },
   userEstimatedConfirmed: { type: Boolean, default: false },
   strategyProvider: { type: String, default: "pilot" },
   hkdDeclaration: { type: Object, default: null },
@@ -845,7 +852,11 @@ function mapHkdDataToRows() {
 const tableData = computed(() => {
   const hkdMap = mapHkdDataToRows();
   // 价差官方统调版数据：{ [period]: { spread_direction, low_probability } }
-  const officialMap = props.priceForecast?.official_price_data || {};
+  // 历史页优先使用 official_price_data 表数据，其余场景沿用 priceForecast 快照
+  const officialMap =
+    props.officialPriceData ||
+    props.priceForecast?.official_price_data ||
+    {};
   return (props.periods || []).map((p) => {
     const official = officialMap[p.period];
     return {
@@ -1132,7 +1143,10 @@ function copyColumnValues(type) {
       label = "算法日前低概率";
       break;
     case "official_spread_probability":
-      values = periods.map((p) => formatPct(p.official_spread_probability));
+      // 官方统调数据不在 strategy periods 中，需从 tableData 取合并后的值
+      values = tableData.value.map((p) =>
+        formatPct(p.official_spread_probability),
+      );
       label = "价差官方统调版日前低概率";
       break;
     case "adjusted_ratio":

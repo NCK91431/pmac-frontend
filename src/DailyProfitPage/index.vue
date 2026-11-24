@@ -1492,7 +1492,7 @@ watch(
     }
 
     // 各场景列主题色
-    $scenario-colors: (#1890ff, #52c41a, #faad14, #722ed1);
+    $scenario-colors: (#1890ff, #52c41a, #faad14, #722ed1, #eb2f96, #13c2c2);
 
     @each $color in $scenario-colors {
       $i: index($scenario-colors, $color) - 1;
