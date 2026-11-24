@@ -50,6 +50,10 @@ esac
 # 容器内访问宿主机后端（后端容器映射到宿主机 BACKEND_PORT 端口）
 BACKEND_UPSTREAM=http://host.docker.internal:$BACKEND_PORT
 
+# 示例资料目录（电费单/负荷数据包），挂载到前端 nginx 站点根目录下的 /downloads
+# 对应可下载地址: https://energyun.com.cn/downloads/excample/*
+SAMPLE_DIR=/www/wwwroot/downloads
+
 echo "==> 登录镜像仓库"
 docker login --username=$REGISTRY_USER --password=$REGISTRY_PWD $REGISTRY
 
@@ -62,6 +66,7 @@ docker run -d --name $CONTAINER \
     --restart always \
     --add-host host.docker.internal:host-gateway \
     -p $FRONTEND_PORT:80 \
+    -v $SAMPLE_DIR:/usr/share/nginx/html/downloads:ro \
     -e BACKEND_UPSTREAM=$BACKEND_UPSTREAM \
     $IMAGE:$TAG
 
