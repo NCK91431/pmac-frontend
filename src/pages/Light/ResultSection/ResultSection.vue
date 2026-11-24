@@ -231,6 +231,9 @@ const caseData = computed(() => {
         operating_status: resultData.value.operating_status,
         pch_data: resultData.value.pch_data,
         pdis_data: resultData.value.pdis_data,
+        storage_soc: resultData.value.storage_soc,
+        soc_min: resultData.value.soc_min,
+        soc_max: resultData.value.soc_max,
         load_days: resultData.value.load_days,
     };
 });
