@@ -1,8 +1,8 @@
 <template>
   <HeaderSection v-if="isHomePage" @update:headerHeight="handleHeaderHeight" />
   <UniversalHeader v-else @update:headerHeight="handleHeaderHeight" />
-  <GlobalSidebar />
-  <div class="page-content" :style="contentStyle">
+  <GlobalSidebar v-show="!isHomePage" />
+  <div class="page-content" :class="{ 'no-sidebar': isHomePage }" :style="contentStyle">
     <!-- <Breadcrumb @update:breadcrumbHeight="handleBreadcrumbHeight" /> -->
     <RouterView />
   </div>
@@ -188,6 +188,11 @@ const contentStyle = computed(() => {
   overflow-x: hidden;
   box-sizing: border-box;
   padding-left: 48px;
+}
+
+/* 首页隐藏左侧边栏时，同步取消为其预留的空白 */
+.page-content.no-sidebar {
+  padding-left: 0;
 }
 
 .update-modal-overlay {

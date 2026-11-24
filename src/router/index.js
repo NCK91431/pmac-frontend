@@ -287,7 +287,7 @@ const router = createRouter({
             name: "MicrogridHome",
             component: () => import("@/pages/MicrogridPage/index.vue"),
             meta: {
-                breadcrumb: { title: "微电网首页", icon: "bi bi-sun" },
+                breadcrumb: { title: "微电网", icon: "bi bi-grid-1x2" },
             },
         },
         {
@@ -295,7 +295,11 @@ const router = createRouter({
             name: "MicrogridSolution",
             component: () => import("@/pages/MicrogridPage/Solution/index.vue"),
             meta: {
-                breadcrumb: { title: "微电网-解决方案", icon: "bi bi-diagram-3" },
+                breadcrumb: {
+                    title: "解决方案",
+                    icon: "bi bi-diagram-3",
+                    parentRouteName: "MicrogridHome",
+                },
             },
         },
         {
@@ -303,7 +307,11 @@ const router = createRouter({
             name: "MicrogridProducts",
             component: () => import("@/pages/MicrogridPage/Products/index.vue"),
             meta: {
-                breadcrumb: { title: "微电网-产品与系统", icon: "bi bi-boxes" },
+                breadcrumb: {
+                    title: "产品与系统",
+                    icon: "bi bi-boxes",
+                    parentRouteName: "MicrogridHome",
+                },
             },
         },
         {
@@ -311,7 +319,11 @@ const router = createRouter({
             name: "MicrogridAdvantages",
             component: () => import("@/pages/MicrogridPage/Advantages/index.vue"),
             meta: {
-                breadcrumb: { title: "微电网-核心优势", icon: "bi bi-cpu" },
+                breadcrumb: {
+                    title: "技术优势",
+                    icon: "bi bi-cpu",
+                    parentRouteName: "MicrogridHome",
+                },
             },
         },
         {
@@ -319,7 +331,11 @@ const router = createRouter({
             name: "MicrogridCases",
             component: () => import("@/pages/MicrogridPage/Cases/index.vue"),
             meta: {
-                breadcrumb: { title: "微电网-客户案例", icon: "bi bi-bar-chart" },
+                breadcrumb: {
+                    title: "客户案例与成果",
+                    icon: "bi bi-bar-chart",
+                    parentRouteName: "MicrogridHome",
+                },
             },
         },
         {
@@ -327,7 +343,11 @@ const router = createRouter({
             name: "MicrogridPilot",
             component: () => import("@/pages/MicrogridPage/Pilot/index.vue"),
             meta: {
-                breadcrumb: { title: "微电网-试点流程", icon: "bi bi-signpost-split" },
+                breadcrumb: {
+                    title: "试点流程",
+                    icon: "bi bi-signpost-split",
+                    parentRouteName: "MicrogridHome",
+                },
             },
         },
         {
@@ -335,7 +355,59 @@ const router = createRouter({
             name: "MicrogridSimulation",
             component: () => import("@/pages/MicrogridPage/Simulation/index.vue"),
             meta: {
-                breadcrumb: { title: "微电网-收益模拟", icon: "bi bi-calculator" },
+                breadcrumb: {
+                    title: "收益模拟",
+                    icon: "bi bi-calculator",
+                    parentRouteName: "MicrogridHome",
+                },
+            },
+        },
+        {
+            path: "/microgrid/simulation/history",
+            name: "MicrogridSimulationHistory",
+            component: () => import("@/pages/MicrogridPage/Simulation/History.vue"),
+            meta: {
+                breadcrumb: {
+                    title: "历史测算记录",
+                    icon: "bi bi-clock-history",
+                    parentRouteName: "MicrogridHome",
+                },
+            },
+        },
+        {
+            path: "/microgrid/simulation/history/:id",
+            name: "MicrogridSimulationHistoryDetail",
+            component: () => import("@/pages/MicrogridPage/Simulation/HistoryDetail.vue"),
+            meta: {
+                breadcrumb: {
+                    title: "测算报告详情",
+                    icon: "bi bi-file-earmark-bar-graph",
+                    parentRouteName: "MicrogridHome",
+                },
+            },
+        },
+        {
+            path: "/microgrid/revenue-attribution",
+            name: "MicrogridRevenueAttribution",
+            component: () => import("@/pages/MicrogridPage/RevenueAttribution/index.vue"),
+            meta: {
+                breadcrumb: {
+                    title: "收益归因",
+                    icon: "bi bi-pie-chart",
+                    parentRouteName: "MicrogridHome",
+                },
+            },
+        },
+        {
+            path: "/microgrid/diagnosis",
+            name: "MicrogridDiagnosis",
+            component: () => import("@/pages/MicrogridPage/AutoDiagnosis/index.vue"),
+            meta: {
+                breadcrumb: {
+                    title: "自动诊断",
+                    icon: "bi bi-clipboard2-pulse",
+                    parentRouteName: "MicrogridHome",
+                },
             },
         },
         {

@@ -14,7 +14,13 @@
             </div>
 
             <!-- 园区照片 -->
-            <img class="park-img" :src="parkImage" :alt="title" loading="lazy" />
+            <img
+                class="park-img"
+                v-if="parkImage"
+                :src="parkImage"
+                :alt="title"
+                loading="lazy"
+            />
 
             <!-- 痛点 -->
             <h3 class="pain-title">{{ painTitle }}</h3>
@@ -27,7 +33,7 @@
             </div>
             <div class="pain-images">
                 <figure class="pain-figure" v-for="img in painImages" :key="img.caption">
-                    <img class="pain-img" :src="img.img" :alt="img.caption" loading="lazy" />
+                    <img class="pain-img" v-if="img.img" :src="img.img" :alt="img.caption" loading="lazy" />
                     <figcaption class="pain-caption">{{ img.caption }}</figcaption>
                 </figure>
             </div>
@@ -56,20 +62,11 @@
                     <div class="box-sub" v-if="s.sub">{{ s.sub }}</div>
                 </div>
             </div>
-
-            <!-- CTA -->
-            <div class="case-cta">
-                <button class="btn btn-outline" @click="goContact">
-                    获取您工厂的收益测算
-                    <i class="bi bi-arrow-right"></i>
-                </button>
-            </div>
         </div>
     </section>
 </template>
 
 <script setup>
-import { useRouter } from "vue-router";
 import { useEChart } from "../components/useEChart";
 
 const props = defineProps({
@@ -90,9 +87,6 @@ const props = defineProps({
 });
 
 const chartEl = useEChart(props.chartOption);
-
-const router = useRouter();
-const goContact = () => router.push({ path: "/microgrid", hash: "#contact" });
 </script>
 
 <style scoped>
@@ -176,7 +170,7 @@ const goContact = () => router.push({ path: "/microgrid", hash: "#contact" });
 .park-img {
     width: 100%;
     height: 320px;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 25px;
     display: block;
     box-shadow: 0 25px 50px -20px rgba(0, 60, 130, 0.35);
@@ -247,7 +241,7 @@ const goContact = () => router.push({ path: "/microgrid", hash: "#contact" });
 .pain-img {
     width: 100%;
     height: 240px;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 20px;
     display: block;
     box-shadow: 0 15px 30px -10px rgba(0, 60, 130, 0.25);
@@ -363,35 +357,6 @@ const goContact = () => router.push({ path: "/microgrid", hash: "#contact" });
     font-size: 0.82rem;
     margin-top: 8px;
     line-height: 1.6;
-}
-
-/* CTA */
-.case-cta {
-    text-align: center;
-    margin-top: 44px;
-}
-
-.btn {
-    padding: 14px 30px;
-    border-radius: 50px;
-    font-weight: 600;
-    font-size: 1rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    transition: all 0.3s ease;
-    border: none;
-    cursor: pointer;
-}
-
-.btn-outline {
-    background: transparent;
-    color: #0072ff;
-    border: 2px solid #0072ff;
-}
-
-.btn-outline:hover {
-    background: rgba(0, 114, 255, 0.05);
 }
 
 /* 响应式 */

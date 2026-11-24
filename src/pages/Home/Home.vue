@@ -38,6 +38,12 @@
   <!-- 顶部导航区 -->
   <!-- <FiveNav @jump="gotoPage"/> -->
   <EnergyNav @jump="gotoPage" @showComingSoon="showComingSoon" />
+  <!-- 派诺微电网平台宣传广告入口区 -->
+  <MicrogridAdvertisement
+    v-if="!isTrina"
+    @jump="gotoPage('microgrid')"
+  />
+
   <!-- 功能介绍宣传 -->
   <Introduction v-if="!isMobile" />
 
@@ -97,6 +103,7 @@ import { useI18n } from "vue-i18n";
 import request from "@/utils/request";
 import Introduction from "./Introduction.vue";
 import VPPAdvertisement from "./VPPAdvertisement.vue";
+import MicrogridAdvertisement from "./MicrogridAdvertisement.vue";
 import EnergyNav from "./EnergyNav.vue";
 import { ElDialog } from "element-plus";
 

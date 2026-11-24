@@ -5,18 +5,9 @@
     <div class="ad-bg-glow"></div>
 
     <div class="ad-container">
-      <!-- 头部
-      <div class="ad-header">
-        <h1 class="main-title">
-          <span class="title-gradient">点亮资产，预见收益</span>
-        </h1>
-        <p class="subtitle">{{ subtitle }}</p>
-        装饰细线
-        <div class="title-underline"></div>
-      </div> -->
-
-      <!-- 五个核心模块网格 -->
+      <!-- 核心模块网格 -->
       <div class="features-grid">
+        <!-- 独立卡片：微电网收益模拟 -->
         <div
           v-for="(item, idx) in features"
           :key="idx"
@@ -35,18 +26,47 @@
 
           <!-- 立刻开始按钮（带箭头） -->
           <div class="action-wrap">
-            <template v-if="item.tag !== 'none'">
-              <button class="btn-start" @click="$emit('jump', `${item.tag}`)">
-                <span>立刻开始</span>
-                <i class="bi bi-arrow-right-short"></i>
-              </button>
-            </template>
-            <template v-else>
-              <button class="btn-start" @click="$emit('showComingSoon')">
-                <span>立刻开始</span>
-                <i class="bi bi-arrow-right-short"></i>
-              </button>
-            </template>
+            <button class="btn-start" @click="$emit('jump', `${item.tag}`)">
+              <span>立刻开始</span>
+              <i class="bi bi-arrow-right-short"></i>
+            </button>
+          </div>
+
+          <!-- 科技感装饰小点 -->
+          <div class="corner-dot"></div>
+          <div class="corner-line"></div>
+        </div>
+
+        <!-- 长卡片：测算服务（合并四个测算入口） -->
+        <div class="feature-item service-card">
+          <div class="service-header">
+            <h3 class="feature-title">测算服务</h3>
+            <p class="service-header-desc">
+              一站式完成负荷、光伏、电价与容量的测算分析
+            </p>
+          </div>
+
+          <div class="service-grid">
+            <div
+              v-for="(service, sIdx) in services"
+              :key="sIdx"
+              class="service-item"
+              role="button"
+              tabindex="0"
+              @click="$emit('jump', `${service.tag}`)"
+              @keydown.enter="$emit('jump', `${service.tag}`)"
+            >
+              <div class="service-icon">
+                <i :class="['bi', service.icon]"></i>
+              </div>
+
+              <div class="service-text">
+                <span class="service-name">{{ service.title }}</span>
+                <span class="service-desc">{{ service.desc }}</span>
+              </div>
+
+              <i class="bi bi-arrow-right service-arrow"></i>
+            </div>
           </div>
 
           <!-- 科技感装饰小点 -->
@@ -65,42 +85,10 @@ import gsap from "gsap";
 // 根节点ref，用于限定gsap查找范围
 const root = ref(null);
 
-// 副标题（强制一行）
-const subtitle =
-  "为电力市场参与者及能源资产持有者打造的在线决策引擎将复杂的能源数据转化为清晰的预测和洞见，助您精准决策、提升收益";
+defineEmits(["jump", "showComingSoon"]);
 
-// 模块数据
+// 独立模块数据
 const features = [
-  {
-    icon: "bi-lightning-charge-fill",
-    title: "负荷预测",
-    desc: "提供精准的日前负荷预测，助力日前交易申报",
-    tag: "load",
-  },
-  {
-    icon: "bi-sun-fill",
-    title: "光伏发电预测",
-    desc: "自适应模型选择，提供高精度的光伏发电预测",
-    tag: "elec",
-  },
-  {
-    icon: "bi-bar-chart-steps", // 节点电价查询
-    title: "节点电价查询",
-    desc: "一站式查询各地区、各节点电价数据",
-    tag: "price-analysis",
-  },
-  {
-    icon: "bi-battery-charging",
-    title: "光储定容",
-    desc: "光伏储能系统容量优化设计与经济性分析",
-    tag: "light",
-  },
-  {
-    icon: "bi-graph-up-arrow", // 慧储™套利模拟
-    title: "慧储<sup>™</sup>套利模拟",
-    desc: "基于负荷预测和电价，动态生成最优充放策略，最大化IRR",
-    tag: "none",
-  },
   {
     icon: "bi-calculator-fill", // 微电网收益模拟
     title: "微电网收益模拟",
@@ -109,24 +97,38 @@ const features = [
   },
 ];
 
+// 测算服务下的四个入口
+const services = [
+  {
+    icon: "bi-lightning-charge-fill",
+    title: "负荷预测",
+    desc: "日前负荷预测，助力交易申报",
+    tag: "load",
+  },
+  {
+    icon: "bi-sun-fill",
+    title: "光伏发电预测",
+    desc: "自适应模型，高精度发电预测",
+    tag: "elec",
+  },
+  {
+    icon: "bi-bar-chart-steps",
+    title: "节点电价查询",
+    desc: "各地区、各节点电价数据查询",
+    tag: "price-analysis",
+  },
+  {
+    icon: "bi-battery-charging",
+    title: "光储定容",
+    desc: "光伏储能容量优化与经济性分析",
+    tag: "light",
+  },
+];
+
 onMounted(() => {
   const el = root.value;
-  // 1. 标题入场：透明度与轻微上浮
-  gsap.from(el.querySelector(".main-title"), {
-    y: 30,
-    opacity: 0,
-    duration: 0.8,
-    ease: "power2.out",
-  });
-  gsap.from(el.querySelector(".subtitle"), {
-    y: 20,
-    opacity: 0,
-    duration: 0.8,
-    delay: 0.15,
-    ease: "power2.out",
-  });
 
-  // 2. 五个模块交错淡入 + 向上移动 (GSAP核心动画)
+  // 1. 卡片交错淡入 + 向上移动 (GSAP核心动画)
   gsap.from(el.querySelectorAll(".feature-item"), {
     y: 40,
     opacity: 0,
@@ -134,6 +136,17 @@ onMounted(() => {
     stagger: 0.12,
     ease: "back.out(1.2)",
     clearProps: "opacity,transform", // 动画结束后清除内联样式，保持CSS默认
+  });
+
+  // 2. 测算服务入口依次淡入
+  gsap.from(el.querySelectorAll(".service-item"), {
+    y: 20,
+    opacity: 0,
+    duration: 0.6,
+    delay: 0.3,
+    stagger: 0.08,
+    ease: "power2.out",
+    clearProps: "opacity,transform",
   });
 
   // 3. 为每个按钮添加悬浮动画 (GSAP交互)
@@ -179,7 +192,7 @@ onMounted(() => {
   });
 
   // 4. 图标微弱浮动动画 (增加呼吸感)
-  gsap.to(el.querySelectorAll(".icon-frame"), {
+  gsap.to(el.querySelectorAll(".icon-frame, .service-icon"), {
     y: -3,
     duration: 2,
     repeat: -1,
@@ -197,7 +210,7 @@ onMounted(() => {
 .energy-ad {
   position: relative;
   width: 100%;
-  min-width: 1200px; /* 保证大屏五个并排 */
+  min-width: 1200px; /* 保证大屏并排 */
   padding: 60px 40px 80px;
   background: linear-gradient(145deg, #f4f7fc 0%, #eef2f6 100%);
   overflow: hidden;
@@ -324,10 +337,10 @@ onMounted(() => {
     }
   }
 
-  // 网格布局：六个并排
+  // 网格布局：独立卡片 + 测算服务长卡片
   .features-grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: minmax(300px, 0.85fr) 2.15fr;
     gap: 24px;
     margin-top: 20px;
   }
@@ -527,6 +540,139 @@ onMounted(() => {
   // 第一个图标特殊微调
   .feature-item:first-child .icon-frame {
     background: linear-gradient(145deg, #0088ff, #306cff, #3e9eff);
+  }
+
+  /* ============ 测算服务长卡片 ============ */
+  .service-card {
+    padding: 32px 32px 44px;
+
+    .service-header {
+      width: 100%;
+      margin-bottom: 24px;
+
+      .feature-title {
+        margin-bottom: 10px;
+
+        &::after {
+          content: "";
+          display: block;
+          width: 46px;
+          height: 3px;
+          margin-top: 10px;
+          border-radius: 3px;
+          background: linear-gradient(90deg, #0099ff, #66ccff);
+        }
+      }
+
+      .service-header-desc {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #47627f;
+        opacity: 0.85;
+        letter-spacing: 0.02em;
+      }
+    }
+
+    .service-grid {
+      width: 100%;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-content: center;
+    }
+
+    .service-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(0, 153, 255, 0.12);
+      box-shadow: 0 6px 18px -12px rgba(0, 51, 102, 0.18);
+      cursor: pointer;
+      transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease,
+        background 0.25s ease;
+
+      &:hover,
+      &:focus-visible {
+        outline: none;
+        transform: translateY(-3px);
+        background: rgba(255, 255, 255, 0.9);
+        border-color: rgba(0, 153, 255, 0.4);
+        box-shadow: 0 14px 28px -14px rgba(0, 102, 255, 0.45);
+
+        .service-name {
+          color: #0099ff;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+
+        .service-arrow {
+          opacity: 1;
+          transform: translateX(3px);
+        }
+      }
+
+      .service-icon {
+        flex: none;
+        width: 46px;
+        height: 46px;
+        border-radius: 30% 70% 70% 30% / 30% 55% 45% 70%;
+        background: linear-gradient(145deg, #0099ff, #3d7eff, #00ccff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 18px -10px rgba(0, 102, 255, 0.45);
+
+        i {
+          font-size: 22px;
+          color: #fff;
+          line-height: 1;
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+        }
+      }
+
+      .service-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .service-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: #0a2540;
+        letter-spacing: 0.01em;
+        transition:
+          color 0.2s ease,
+          text-decoration-color 0.2s ease;
+      }
+
+      .service-desc {
+        font-size: 12px;
+        line-height: 1.4;
+        color: #5b7591;
+      }
+
+      .service-arrow {
+        margin-left: auto;
+        font-size: 18px;
+        color: #0099ff;
+        opacity: 0;
+        transform: translateX(0);
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease;
+      }
+    }
   }
 }
 </style>

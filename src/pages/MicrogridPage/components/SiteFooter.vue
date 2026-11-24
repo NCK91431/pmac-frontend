@@ -11,13 +11,9 @@
                 可提供：方案咨询 · 投资收益测算 · 案例白皮书下载
             </p>
             <div class="footer-buttons">
-                <button class="btn btn-primary btn-glow" @click="emit('contact')">
+                <button class="btn btn-primary btn-glow" @click="showContact = true">
                     预约微电网方案评估
                     <i class="bi bi-arrow-right"></i>
-                </button>
-                <button class="btn btn-outline" @click="emit('contact')">
-                    获取投资收益测算报告
-                    <i class="bi bi-file-earmark-bar-graph"></i>
                 </button>
             </div>
             <p class="copyright">
@@ -25,10 +21,17 @@
             </p>
         </div>
     </footer>
+    <ContactModal v-model="showContact" />
 </template>
 
 <script setup>
-const emit = defineEmits(["contact"]);
+import { ref } from "vue";
+import ContactModal from "./ContactModal.vue";
+
+defineEmits(["contact"]);
+
+/* 预约按钮：先弹合作热线 */
+const showContact = ref(false);
 </script>
 
 <style scoped>

@@ -41,6 +41,48 @@
         </div>
         <span class="chatbot-text">{{ $t("header.electricityExpert") }}</span>
       </div>
+      <!-- 微电网相关咨询 -->
+      <div
+        class="insight-nav"
+        @mouseenter="openInsight"
+        @mouseleave="closeInsight"
+      >
+        <button
+          class="insight-trigger"
+          :class="{ active: insightOpen }"
+          :aria-expanded="insightOpen"
+          @click="toggleInsight"
+        >
+          <i class="bi bi-journal-text"></i>
+          <span>微电网相关咨询</span>
+          <i class="bi bi-chevron-down chevron"></i>
+        </button>
+
+        <transition name="insight-fade">
+          <div class="insight-dropdown" v-show="insightOpen">
+            <div class="insight-dropdown-title">
+              <i class="bi bi-wechat"></i>公众号文章
+            </div>
+            <a
+              v-for="article in insights"
+              :key="article.url"
+              class="insight-item"
+              :href="article.url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="insight-item-icon">
+                <i class="bi bi-lightning-charge-fill"></i>
+              </span>
+              <span class="insight-item-body">
+                <span class="insight-item-title">{{ article.title }}</span>
+                <span class="insight-item-desc">{{ article.desc }}</span>
+              </span>
+              <i class="bi bi-box-arrow-up-right insight-item-arrow"></i>
+            </a>
+          </div>
+        </transition>
+      </div>
       <!-- 用户信息区域 -->
       <div class="user-info" :class="{ 'mobile-user-info': isMobile }">
         <!-- 有用户 -->
@@ -209,6 +251,34 @@ const avatarURL = ref(
 const isMobile = ref(false);
 const mobileMenuOpen = ref(false);
 
+/* 微电网相关咨询：hover 下拉 */
+const insightOpen = ref(false);
+let insightTimer = null;
+
+const insights = [
+  {
+    title: "产业园光储AI升级实测：电费直降15.2%，弃光彻底归零",
+    desc: "公众号 · 光储协同实测案例",
+    url: "https://mp.weixin.qq.com/s?search_click_id=6851993778961177267-1795066556261-2319710183&__biz=MjM5MzcxODQ4NQ==&mid=2650549821&idx=1&sn=cb94681481bfb7e5cc338811a3ebaf64&chksm=bf0f1545f335b2efa6d3324bc28e8a8c052bc404ceae93a13758bf07302653b07a506fbaf7a4&scene=7&subscene=10000&sessionid=1795062633&clicktime=1795066556&enterid=1795066556&ascene=65&fasttmpl_type=0&fasttmpl_fullversion=8528239-zh_CN-zip&fasttmpl_flag=0&realreporttime=1795066556327&devicetype=android-36&version=4.0.6.70123&nettype=WIFI&abtest_cookie=AAACAA%3D%3D&lang=zh_CN&exportkey=n_ChQIAhIQ%2BjgShQwvelJsz1eorQ0uaRLiAQIE97dBBAEAAAAAAAk5KMzAjn8AAAAOpnltbLcz9gKNyK89dVj0k%2FASBdCuFr0BAEUIExgd0Gquh5g0lVFOLvZc77atoD%2Buj25cOpC%2BxLiZgyTS%2F3wbmrnqbM0mGz%2BRMkcSdie2LNX4F%2F6wHBf0y3NczwBMfwmLfULClQyFZx0doTCFoSWAJb%2BtZ2g9kGpcp%2BXPXykAqCWWiaezFIAS8i3ziO1NPrLUEL514FK4SdfUv5DnqcX6jrW3fNmFCYfSnit8UuVZRAjjpLuTz8CT%2BdqbUJFPPwV3y5E7jO%2FsvXQt8m8%3D&pass_ticket=uiCltPSaIA%2Fh0lE5%2BHnPOlMiUekWvM8O%2B7Vi49Cez%2Bzy2ecCIqZueWolEtdXeXT%2FgHb56BHsA04arUZ5w1FKqQ%3D%3D&wx_header=3&platform=mac",
+  },
+];
+
+function openInsight() {
+  clearTimeout(insightTimer);
+  insightOpen.value = true;
+}
+
+function closeInsight() {
+  insightTimer = setTimeout(() => {
+    insightOpen.value = false;
+  }, 150);
+}
+
+function toggleInsight() {
+  clearTimeout(insightTimer);
+  insightOpen.value = !insightOpen.value;
+}
+
 const checkIsMobile = () => {
   isMobile.value = window.innerWidth <= 768;
 };
@@ -287,6 +357,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener("resize", checkIsMobile);
   window.removeEventListener("resize", updateHeaderHeight);
+  clearTimeout(insightTimer);
   document.body.classList.remove("menu-open");
 });
 </script>
@@ -675,6 +746,182 @@ onUnmounted(() => {
 .language-toggle-wrapper {
   justify-self: flex-end;
   margin-left: auto;
+}
+
+/* ===== 微电网相关咨询 ===== */
+.insight-nav {
+  position: relative;
+  margin-left: 22px;
+  z-index: 1002;
+
+  @media (max-width: 900px) {
+    display: none;
+  }
+
+  .insight-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.25s ease;
+
+    > i:first-child {
+      font-size: 1.05rem;
+    }
+
+    .chevron {
+      font-size: 0.7rem;
+      opacity: 0.85;
+      transition: transform 0.25s ease;
+    }
+
+    &:hover,
+    &.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    &.active .chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  .insight-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 380px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid rgba(0, 114, 255, 0.08);
+    box-shadow: 0 18px 40px rgba(2, 32, 71, 0.24);
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      right: 30px;
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border-left: 1px solid rgba(0, 114, 255, 0.08);
+      border-top: 1px solid rgba(0, 114, 255, 0.08);
+      transform: rotate(45deg);
+    }
+
+    .insight-dropdown-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #8a9bb0;
+
+      i {
+        color: #07c160;
+        font-size: 0.9rem;
+      }
+    }
+
+    .insight-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f5f9ff;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.22s ease;
+
+      &:hover {
+        background: #eef6ff;
+        border-color: rgba(0, 114, 255, 0.22);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px -10px rgba(0, 90, 200, 0.35);
+
+        .insight-item-title {
+          color: #0072ff;
+        }
+
+        .insight-item-arrow {
+          opacity: 1;
+          transform: translate(1px, -1px);
+        }
+      }
+    }
+
+    .insight-item-icon {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #fff;
+      font-size: 1rem;
+      box-shadow: 0 6px 14px -8px rgba(0, 114, 255, 0.8);
+    }
+
+    .insight-item-body {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .insight-item-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #13294b;
+      transition: color 0.2s ease;
+    }
+
+    .insight-item-desc {
+      font-size: 0.74rem;
+      color: #7a8ba5;
+    }
+
+    .insight-item-arrow {
+      flex: none;
+      margin-left: auto;
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: #0099ff;
+      opacity: 0.45;
+      transition: all 0.22s ease;
+    }
+  }
+}
+
+.insight-fade-enter-active,
+.insight-fade-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.insight-fade-enter-from,
+.insight-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 
 .chatbot {

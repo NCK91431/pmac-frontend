@@ -117,6 +117,14 @@
                     {{ $t("footer.companyName") }}&nbsp;&nbsp;{{
                         $t("footer.stockCode")
                     }}&nbsp;920375
+                    <span class="icp-record">
+                        <a
+                            href="https://beian.miit.gov.cn/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >粤ICP备12066164号-19</a
+                        >
+                    </span>
                 </div>
             </div>
         </div>
@@ -318,6 +326,23 @@ onUnmounted(() => {
     font-size: 0.9rem;
     margin-top: 15px;
     padding-top: 15px;
+
+    .icp-record {
+        margin-left: 12px;
+        white-space: nowrap;
+
+        a {
+            color: #60a5fa;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+
+            &:hover {
+                color: #93c5fd;
+            }
+        }
+    }
 
     @media (max-width: 768px) {
         font-size: 0.8rem;

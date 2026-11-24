@@ -1,7 +1,6 @@
 <template>
     <div class="microgrid-page">
         <AnimatedBackground />
-        <MicrogridNav />
         <div class="page-container">
             <!-- 1. 价值背景 -->
             <section class="mg-section">
@@ -153,7 +152,6 @@ import { onMounted } from "vue";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AnimatedBackground from "../components/AnimatedBackground.vue";
-import MicrogridNav from "../components/MicrogridNav.vue";
 import SiteFooter from "../components/SiteFooter.vue";
 import { useEChart } from "../components/useEChart";
 import { loadVsPvOption } from "../components/chartOptions";

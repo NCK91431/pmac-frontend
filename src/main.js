@@ -1,4 +1,6 @@
 import "./assets/main.scss";
+import logoUrl from "./assets/logo.svg";
+import trinaLogoUrl from "./assets/trina_logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { createApp } from "vue";
@@ -17,7 +19,7 @@ document.title = isTrina ? '星火平台' : 'Pilot 星火平台';
 // 动态设置favicon
 const favicon = document.querySelector('link[rel="icon"]');
 if (favicon) {
-    favicon.href = isTrina ? '/src/assets/trina_logo.svg' : '/src/assets/logo.svg';
+    favicon.href = isTrina ? trinaLogoUrl : logoUrl;
 }
 
 const app = createApp(App);

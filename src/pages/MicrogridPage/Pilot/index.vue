@@ -1,7 +1,6 @@
 <template>
     <div class="microgrid-page">
         <AnimatedBackground />
-        <MicrogridNav />
         <div class="page-container">
             <!-- 1. 大标题 + 试点说明 -->
             <section class="mg-section">
@@ -92,7 +91,6 @@ import { onMounted } from "vue";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AnimatedBackground from "../components/AnimatedBackground.vue";
-import MicrogridNav from "../components/MicrogridNav.vue";
 import SiteFooter from "../components/SiteFooter.vue";
 
 gsap.registerPlugin(ScrollTrigger);

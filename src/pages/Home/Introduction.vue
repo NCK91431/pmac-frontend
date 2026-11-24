@@ -32,9 +32,9 @@
               <span v-html="highlightNumbers(item)"></span>
             </li>
           </ul>
-          <!-- 负荷预测块（index === 0）显示视频入口提示 -->
+          <!-- 日前负荷预测块显示视频入口提示 -->
           <div
-            v-if="isTrina && index === 0"
+            v-if="isTrina && feature.video"
             class="video-prompt"
             @click="handleVideoClick"
           >
@@ -59,6 +59,7 @@ import { ref, onMounted, onUnmounted, nextTick } from "vue";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRouter } from "vue-router";
+import { mgImg } from "@/pages/MicrogridPage/components/assets";
 
 const isTrina = import.meta.env.VITE_COMPANY !== "trina";
 
@@ -67,11 +68,24 @@ gsap.registerPlugin(ScrollTrigger);
 
 const router = useRouter();
 
-// 功能数据（包含三个宣传点）
+// 功能数据（包含四个宣传点，微电网收益模拟置顶）
 const features = [
+  {
+    badge: "微电网",
+    title: "微电网收益模拟",
+    description: "上传电费单与负荷数据，一键测算储能优化调度的收益提升",
+    listItems: [
+      "自动读取 96 点负荷数据，匹配储能容量与电价参数",
+      "MINLP 优化调度测算，输出每日、每月收益增量",
+      "新增度电日收益量化，投资回报一目了然",
+      "测算报告可留档追溯，支撑售前方案与项目决策",
+    ],
+    imgSrc: "https://energyun.com.cn/downloads/banner/banner2.png",
+  },
   {
     badge: "负荷预测",
     title: "日前负荷预测",
+    video: true,
     description: "基于国际获奖算法模型，提供业界领先的预测精度",
     listItems: [
       "总负荷平均预测精度97%",
