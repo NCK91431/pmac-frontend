@@ -500,6 +500,19 @@ const router = createRouter({
                 },
             },
         },
+        {
+            path: "/official-spread-query",
+            name: "OfficialSpreadQuery",
+            component: () => import("@/pages/OfficialSpreadPage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: {
+                    title: "价差官方统调版查询",
+                    icon: "bi bi-table",
+                },
+            },
+        },
         // {
         //     path: "/daily-demand-report/history",
         //     name: "DailyDemandHistory",
@@ -536,6 +549,129 @@ const router = createRouter({
                 module: "trading",
                 permission: "internal",
                 breadcrumb: { title: "多日交易", icon: "bi bi-sun" },
+            },
+        },
+        {
+            path: "/retail-customers",
+            name: "RetailCustomerList",
+            component: () => import("@/pages/RetailCustomerPage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "客户列表", icon: "bi bi-people" },
+            },
+        },
+        {
+            path: "/retail-customers/upload",
+            name: "RetailCustomerUpload",
+            component: () => import("@/pages/RetailCustomerPage/Upload.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: {
+                    title: "数据上传",
+                    icon: "bi bi-cloud-upload",
+                    parentRouteName: "RetailCustomerList",
+                },
+            },
+        },
+        {
+            path: "/retail-customers/analysis",
+            name: "RetailCustomerAnalysis",
+            component: () => import("@/pages/RetailCustomerAnalysis/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: {
+                    title: "客户用电量分析",
+                    icon: "bi bi-graph-up-arrow",
+                    parentRouteName: "RetailCustomerList",
+                },
+            },
+        },
+        {
+            path: "/retail-customers/:id",
+            name: "RetailCustomerDetail",
+            component: () => import("@/pages/RetailCustomerPage/Detail.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                activeMenu: "/retail-customers",
+                breadcrumb: {
+                    title: "客户详情",
+                    icon: "bi bi-person-lines-fill",
+                    parentRouteName: "RetailCustomerList",
+                },
+            },
+        },
+        {
+            path: "/signing-guidance",
+            name: "SigningGuidance",
+            component: () => import("@/pages/SigningGuidancePage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "签约指导", icon: "bi bi-calendar2-check" },
+            },
+        },
+        {
+            path: "/signing-guidance/formulas",
+            name: "SigningGuidanceFormulas",
+            component: () => import("@/pages/FormulaDocPage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "公式说明", icon: "bi bi-journal-text" },
+            },
+        },
+        {
+            path: "/market-config",
+            name: "MarketConfig",
+            component: () => import("@/pages/MarketConfigPage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "参数配置", icon: "bi bi-sliders" },
+            },
+        },
+        {
+            path: "/bond-calculator",
+            name: "BondCalculator",
+            component: () => import("@/pages/BondCalculatorPage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "履约保函测算", icon: "bi bi-shield-check" },
+            },
+        },
+        {
+            path: "/signing-guidance/market-curve",
+            name: "SigningGuidanceMarketCurve",
+            component: () => import("@/pages/MarketCurvePage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "市场曲线", icon: "bi bi-graph-up" },
+            },
+        },
+        {
+            path: "/signing-guidance/monthly-price",
+            name: "SigningGuidanceMonthlyPrice",
+            component: () => import("@/pages/MonthlyPricePage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "月度电价", icon: "bi bi-bar-chart-line" },
+            },
+        },
+        {
+            path: "/signing-guidance/spot-price",
+            name: "SigningGuidanceSpotPrice",
+            component: () => import("@/pages/SpotPricePage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "日前电价", icon: "bi bi-lightning-charge" },
             },
         },
     ]
@@ -604,6 +740,32 @@ const sidebarMenuConfig = {
             { title: "用户均价配置", route: "/user-price-config" },
             { title: "月度需求申报", route: "/monthly-demand-report" },
             { title: "多日交易", route: "/multiday-trading" },
+            { title: "价差官方统调版查询", route: "/official-spread-query" },
+            {
+                title: "售电用户管理",
+                icon: "bi-people",
+                permission: "internal",
+                children: [
+                    { title: "客户列表", route: "/retail-customers" },
+                    { title: "数据上传", route: "/retail-customers/upload" },
+                    { title: "客户用电量分析", route: "/retail-customers/analysis" },
+                ],
+            },
+            // 在这里放入 27年签约指导
+            {
+                title: "27年签约指导",
+                icon: "bi-calendar2-check",
+                permission: "internal",
+                children: [
+                    { title: "签约指导", route: "/signing-guidance" },
+                    { title: "公式说明", route: "/signing-guidance/formulas" },
+                    { title: "参数配置", route: "/market-config" },
+                    { title: "履约保函测算", route: "/bond-calculator" },
+                    { title: "日前电价", route: "/signing-guidance/spot-price" },
+                    { title: "市场曲线", route: "/signing-guidance/market-curve" },
+                    { title: "月度电价", route: "/signing-guidance/monthly-price" },
+                ],
+            },
         ]
     },
         membership: {
