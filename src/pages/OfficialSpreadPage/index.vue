@@ -81,7 +81,9 @@
                   </template>
                 </el-table-column>
               </el-table>
-              <div v-else class="expand-empty">细节加载失败，收起后重试</div>
+              <div v-else-if="!row.detailLoading" class="expand-empty">
+                细节加载失败，收起后重试
+              </div>
             </div>
           </template>
         </el-table-column>
@@ -111,7 +113,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import {
   backfillOfficialApi,
@@ -128,8 +130,9 @@ const missingEndDate = ref("");
 const records = ref([]);
 const missingDates = ref([]);
 const details = ref({});
-const expandedDates = ref([]);
 const progress = ref({ current: 0, total: 0, date: "" });
+
+let disposed = false;
 
 const presentCount = computed(
   () =>
@@ -192,7 +195,9 @@ function buildPeriodRows(periods) {
 
 function formatPct(value) {
   if (value === null || value === undefined) return "—";
-  return Math.round(Number(value) * 100) + "%";
+  const num = Number(value);
+  if (!Number.isFinite(num)) return "—";
+  return Math.round(num * 100) + "%";
 }
 
 async function loadOverview() {
@@ -214,13 +219,8 @@ async function loadOverview() {
       if (recordDates.has(date)) keptDetails[date] = detail;
     });
     details.value = keptDetails;
-
-    expandedDates.value.forEach((date) => {
-      if (recordDates.has(date) && !details.value[date]) {
-        loadDetail(date);
-      }
-    });
   } catch (error) {
+    if (disposed) return;
     ElMessage.error(
       error.response?.status === 403
         ? "仅内部用户可访问"
@@ -248,10 +248,11 @@ async function loadDetail(date) {
       ...details.value,
       [date]: { loading: false, periods: null },
     };
+    if (disposed) return;
     ElMessage.error(
       error.response?.status === 403
         ? "仅内部用户可访问"
-        : `加载 ${date} 时段详情失败`,
+        : error.response?.data?.error || `加载 ${date} 时段详情失败`,
     );
   }
 }
@@ -261,7 +262,6 @@ function isRowExpandable(row) {
 }
 
 function handleExpandChange(row, expandedRows) {
-  expandedDates.value = expandedRows.map((item) => item.data_date);
   if (!expandedRows.includes(row) || row.missing) return;
   const cached = details.value[row.data_date];
   if (cached && (cached.loading || cached.periods)) return;
@@ -297,6 +297,7 @@ async function handleBackfillAll() {
 
   try {
     for (let index = 0; index < dates.length; index += 1) {
+      if (disposed) break;
       const date = dates[index];
       progress.value = {
         current: index + 1,
@@ -312,6 +313,10 @@ async function handleBackfillAll() {
         }
       } catch (error) {
         failed.push(date);
+        console.error(
+          `补齐 ${date} 失败:`,
+          error.response?.data || error.message,
+        );
       }
     }
   } finally {
@@ -319,11 +324,17 @@ async function handleBackfillAll() {
     progress.value = { current: 0, total: 0, date: "" };
   }
 
-  notifyResult(succeeded, failed);
-  await loadOverview();
+  if (!disposed) {
+    notifyResult(succeeded, failed);
+    await loadOverview();
+  }
 }
 
 onMounted(loadOverview);
+
+onBeforeUnmount(() => {
+  disposed = true;
+});
 </script>
 
 <style scoped>
