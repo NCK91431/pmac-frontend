@@ -44,6 +44,7 @@
         stripe
         row-key="data_date"
         max-height="640"
+        :row-expandable="isRowExpandable"
         @expand-change="handleExpandChange"
       >
         <el-table-column type="expand">
@@ -127,6 +128,7 @@ const missingEndDate = ref("");
 const records = ref([]);
 const missingDates = ref([]);
 const details = ref({});
+const expandedDates = ref([]);
 const progress = ref({ current: 0, total: 0, date: "" });
 
 const presentCount = computed(
@@ -170,9 +172,10 @@ const tableRows = computed(() => {
     detailLoading: false,
   }));
 
-  return [...presentRows, ...missingRows].sort((a, b) =>
-    a.data_date < b.data_date ? 1 : -1,
-  );
+  return [...presentRows, ...missingRows].sort((a, b) => {
+    if (a.data_date === b.data_date) return 0;
+    return a.data_date < b.data_date ? 1 : -1;
+  });
 });
 
 function getWeekday(dateStr) {
@@ -204,9 +207,25 @@ async function loadOverview() {
     missingEndDate.value = body.data.missing_end_date;
     records.value = body.data.records || [];
     missingDates.value = body.data.missing_dates || [];
-    details.value = {};
+
+    const recordDates = new Set(records.value.map((item) => item.data_date));
+    const keptDetails = {};
+    Object.entries(details.value).forEach(([date, detail]) => {
+      if (recordDates.has(date)) keptDetails[date] = detail;
+    });
+    details.value = keptDetails;
+
+    expandedDates.value.forEach((date) => {
+      if (recordDates.has(date) && !details.value[date]) {
+        loadDetail(date);
+      }
+    });
   } catch (error) {
-    ElMessage.error(error.message || "加载价差官方统调版记录失败");
+    ElMessage.error(
+      error.response?.status === 403
+        ? "仅内部用户可访问"
+        : error.message || "加载价差官方统调版记录失败",
+    );
   } finally {
     loading.value = false;
   }
@@ -229,11 +248,20 @@ async function loadDetail(date) {
       ...details.value,
       [date]: { loading: false, periods: null },
     };
-    ElMessage.error(`加载 ${date} 时段详情失败`);
+    ElMessage.error(
+      error.response?.status === 403
+        ? "仅内部用户可访问"
+        : `加载 ${date} 时段详情失败`,
+    );
   }
 }
 
+function isRowExpandable(row) {
+  return !row.missing;
+}
+
 function handleExpandChange(row, expandedRows) {
+  expandedDates.value = expandedRows.map((item) => item.data_date);
   if (!expandedRows.includes(row) || row.missing) return;
   const cached = details.value[row.data_date];
   if (cached && (cached.loading || cached.periods)) return;
