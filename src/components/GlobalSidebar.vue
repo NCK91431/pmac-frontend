@@ -50,20 +50,58 @@
                 />
               </div>
               <div v-show="!collapsedModules[module]" class="nav-children">
-                <div
+                <template
                   v-for="child in getVisibleChildren(config)"
                   :key="child.title"
-                  class="nav-child-item"
-                  :class="{
-                    active: router.currentRoute.value.path === child.route,
-                  }"
-                  @click="handleNavigate(child)"
                 >
-                  <span>{{ child.title }}</span>
-                  <span v-if="child.permission" class="internal-badge"
-                    >仅内部</span
+                  <div
+                    v-if="child.children && child.children.length"
+                    class="nav-subgroup"
                   >
-                </div>
+                    <div
+                      class="nav-subgroup-title"
+                      @click="toggleSubgroup(child)"
+                    >
+                      <i v-if="child.icon" :class="'bi ' + child.icon" />
+                      <span>{{ child.title }}</span>
+                      <span v-if="child.permission" class="internal-badge"
+                        >仅内部</span
+                      >
+                      <i
+                        class="bi bi-chevron-down subgroup-arrow"
+                        :class="{ rotated: collapsedSubgroups[child.title] }"
+                      />
+                    </div>
+                    <div
+                      v-show="!collapsedSubgroups[child.title]"
+                      class="nav-children lvl3-children"
+                    >
+                      <div
+                        v-for="item in getVisibleChildren(child)"
+                        :key="item.title"
+                        class="nav-child-item lvl3"
+                        :class="{ active: isActive(item) }"
+                        @click="handleNavigate(item)"
+                      >
+                        <span>{{ item.title }}</span>
+                        <span v-if="item.permission" class="internal-badge"
+                          >仅内部</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    v-else
+                    class="nav-child-item"
+                    :class="{ active: isActive(child) }"
+                    @click="handleNavigate(child)"
+                  >
+                    <span>{{ child.title }}</span>
+                    <span v-if="child.permission" class="internal-badge"
+                      >仅内部</span
+                    >
+                  </div>
+                </template>
               </div>
             </template>
           </div>
@@ -83,6 +121,16 @@ const headerHeight = inject("headerHeight", ref(0));
 
 const isExpanded = ref(false);
 const collapsedModules = ref({});
+const collapsedSubgroups = ref({});
+
+const isActive = (item) => {
+  const route = router.currentRoute.value;
+  return route.path === item.route || route.meta?.activeMenu === item.route;
+};
+
+const toggleSubgroup = (group) => {
+  collapsedSubgroups.value[group.title] = !collapsedSubgroups.value[group.title];
+};
 
 const sidebarMenu = computed(() => {
   return router.$sidebarMenuConfig || {};
@@ -121,10 +169,16 @@ watch(
   (route) => {
     const path = route.path;
     const menu = sidebarMenu.value;
+    const containsRoute = (children) =>
+      (children || []).some(
+        (child) =>
+          child.route === path ||
+          route.meta?.activeMenu === child.route ||
+          containsRoute(child.children),
+      );
     for (const [module, config] of Object.entries(menu)) {
       if (!canAccessModule(config)) continue;
-      const isActive = config.children.some((child) => child.route === path);
-      if (isActive) {
+      if (containsRoute(config.children)) {
         expandOnly(module);
         return;
       }
@@ -369,6 +423,70 @@ const handleNavigate = (child) => {
   background: rgba(59, 130, 246, 0.2);
   color: white;
   font-weight: 500;
+}
+
+.nav-subgroup {
+  margin: 4px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.nav-subgroup-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 7px 14px;
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: background 0.15s;
+}
+
+.nav-subgroup-title:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.nav-subgroup-title > .bi:first-child {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.subgroup-arrow {
+  margin-left: auto;
+  font-size: 11px;
+  color: #64748b;
+  transition: transform 0.2s;
+}
+
+.subgroup-arrow.rotated {
+  transform: rotate(-180deg);
+}
+
+.lvl3-children {
+  padding: 1px 0 5px;
+}
+
+.nav-child-item.lvl3 {
+  padding-left: 30px;
+  font-size: 12.5px;
+  margin: 0 4px;
+}
+
+.nav-child-item.lvl3::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #475569;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.nav-child-item.lvl3.active::before {
+  background: #60a5fa;
 }
 
 .slide-enter-active,

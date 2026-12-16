@@ -1,8 +1,8 @@
 <template>
   <HeaderSection v-if="isHomePage" @update:headerHeight="handleHeaderHeight" />
   <UniversalHeader v-else @update:headerHeight="handleHeaderHeight" />
-  <GlobalSidebar v-show="!isHomePage" />
-  <div class="page-content" :class="{ 'no-sidebar': isHomePage }" :style="contentStyle">
+  <GlobalSidebar />
+  <div class="page-content" :style="contentStyle">
     <!-- <Breadcrumb @update:breadcrumbHeight="handleBreadcrumbHeight" /> -->
     <RouterView />
   </div>
@@ -38,6 +38,8 @@ import HomeFooter from "./components/HomeFooter.vue";
 import MembershipGateModal from "./components/MembershipGateModal.vue";
 import { checkForUpdate, refreshPage } from "./utils/versionCheck";
 import request from "@/utils/request";
+import { useSigningConfigStore } from "@/store/signingConfig";
+import { useSigningGuidanceStore } from "@/store/signingGuidance";
 
 const router = useRouter();
 const user = ref(null);
@@ -124,6 +126,10 @@ function updateUser(userInfo, authToken) {
   localStorage.setItem("userInfo", JSON.stringify(userInfo)); // 将对象转换为 JSON 字符串存储
   user.value = userInfo; // 更新响应式状态
 
+  // 登录/切换公司后按新公司重置签约相关内存缓存
+  useSigningConfigStore().syncCompany();
+  useSigningGuidanceStore().syncCompany();
+
   // 登录后同步获取会员状态
   fetchMembershipStatus();
 }
@@ -135,6 +141,8 @@ function clearUser() {
   localStorage.removeItem("authToken");
   localStorage.removeItem("membershipStatus");
   localStorage.removeItem("signKey"); // 动态签名密钥随登出一并清理
+  useSigningConfigStore().syncCompany();
+  useSigningGuidanceStore().syncCompany();
 }
 
 // 向所有子组件提供用户状态和方法
@@ -188,11 +196,6 @@ const contentStyle = computed(() => {
   overflow-x: hidden;
   box-sizing: border-box;
   padding-left: 48px;
-}
-
-/* 首页隐藏左侧边栏时，同步取消为其预留的空白 */
-.page-content.no-sidebar {
-  padding-left: 0;
 }
 
 .update-modal-overlay {

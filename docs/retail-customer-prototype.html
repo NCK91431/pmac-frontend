@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>售电用户管理 · 页面原型</title>
+<style>
+  :root {
+    --primary: #2c6fbb;
+    --primary-hover: #245c9c;
+    --primary-light: #eaf2fb;
+    --success: #16a34a;
+    --success-bg: #ecfdf3;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --warning: #b45309;
+    --warning-bg: #fffbeb;
+    --text: #1f2937;
+    --text-secondary: #4b5563;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --sidebar: #0f172a;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+      "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  button, input, select { font-family: inherit; font-size: inherit; }
+  button { cursor: pointer; }
+  svg.icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ---------- 顶部栏 ---------- */
+  .topbar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 56px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 20px;
+    z-index: 60;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 240px; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #2c6fbb, #3fa0d8);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+  }
+  .brand-name { font-size: 15px; font-weight: 600; letter-spacing: .2px; }
+  .brand-sub { font-size: 11px; color: var(--muted); margin-top: -2px; }
+  .topdivider { width: 1px; height: 22px; background: var(--border); }
+  .breadcrumb { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; }
+  .breadcrumb b { color: var(--text); font-weight: 500; }
+  .breadcrumb svg.icon { width: 13px; height: 13px; color: #9ca3af; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--text-secondary); }
+  .topbar-right .role-badge {
+    font-size: 11px; color: var(--primary); background: var(--primary-light);
+    border: 1px solid #cfe0f5; border-radius: 999px; padding: 2px 9px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: #e2e8f0;
+    display: flex; align-items: center; justify-content: center; color: #475569;
+  }
+
+  /* ---------- 侧边栏 ---------- */
+  .iconrail {
+    position: fixed; left: 0; top: 56px; bottom: 0; width: 48px;
+    background: rgba(15, 23, 42, .96);
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: 14px; gap: 16px; z-index: 50;
+    border-right: 1px solid rgba(255,255,255,.05);
+  }
+  .rail-item {
+    width: 32px; height: 32px; border-radius: 6px; color: #64748b;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rail-item.active { color: #fff; background: rgba(59,130,246,.18); }
+  .rail-item svg.icon { width: 17px; height: 17px; }
+
+  .sidebar {
+    position: fixed; left: 48px; top: 56px; bottom: 0; width: 262px;
+    background: rgba(15, 23, 42, .97);
+    border-right: 1px solid rgba(255,255,255,.06);
+    box-shadow: 8px 0 28px rgba(0,0,0,.28);
+    z-index: 49; overflow-y: auto;
+  }
+  .sidebar-header {
+    padding: 14px 20px; color: #64748b; font-size: 10px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .nav-section { padding: 5px 0; }
+  .nav-section + .nav-section { border-top: 1px solid rgba(255,255,255,.04); }
+  .nav-section-title {
+    display: flex; align-items: center; gap: 10px; padding: 9px 18px;
+    color: #e2e8f0; font-size: 13.5px; font-weight: 500;
+  }
+  .nav-section-title svg.icon { width: 16px; height: 16px; color: #94a3b8; }
+  .nav-section-title .chev { margin-left: auto; color: #64748b; width: 12px; height: 12px; }
+  .nav-children { padding: 1px 0 5px; }
+  .nav-child {
+    padding: 6px 12px 6px 46px; margin: 0 8px; border-radius: 6px;
+    color: #cbd5e1; font-size: 12.5px;
+  }
+  .nav-child:hover { background: rgba(59,130,246,.10); color: #fff; }
+  .nav-child.active { background: rgba(59,130,246,.20); color: #fff; font-weight: 500; }
+  .nav-subgroup { margin: 4px 8px 4px 8px; border-radius: 7px; background: rgba(255,255,255,.03); }
+  .nav-subgroup-title {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px 7px 14px; color: #e2e8f0; font-size: 12.5px; font-weight: 500;
+  }
+  .nav-subgroup-title svg.icon { width: 14px; height: 14px; color: #94a3b8; }
+  .nav-subgroup-title .chev { margin-left: auto; width: 11px; height: 11px; color: #64748b; }
+  .nav-child.lvl3 { padding-left: 34px; font-size: 12.5px; }
+  .nav-child.lvl3::before {
+    content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%;
+    background: #475569; margin-right: 8px; vertical-align: middle;
+  }
+  .nav-child.lvl3.active::before { background: #60a5fa; }
+  .internal-badge {
+    font-size: 9.5px; color: #f87171; background: rgba(239,68,68,.14);
+    border-radius: 4px; padding: 1px 5px; margin-left: 5px;
+  }
+
+  /* ---------- 主内容 ---------- */
+  .main {
+    margin-left: 310px; padding: 20px 24px 48px; padding-top: 76px;
+    max-width: 1440px;
+  }
+  .proto-note {
+    display: flex; align-items: center; gap: 9px;
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+    border-radius: var(--radius); padding: 9px 13px; font-size: 12.5px; margin-bottom: 16px;
+  }
+  .proto-note svg.icon { width: 15px; height: 15px; }
+  .proto-note button {
+    margin-left: auto; border: none; background: transparent; color: #1e40af;
+    display: flex; padding: 2px;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  .page-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+  .page-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .2px; }
+  .page-sub { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; }
+  .page-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px; color: var(--muted);
+    font-size: 12.5px; margin-bottom: 10px; background: none; border: none; padding: 0;
+  }
+  .back-link:hover { color: var(--primary); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  .card + .card { margin-top: 14px; }
+  .card-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-size: 14.5px; font-weight: 600; margin: 0; }
+  .card-desc { color: var(--muted); font-size: 12px; margin-left: 2px; }
+  .card-head-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .card-body { padding: 16px; }
+  .card-body.tight { padding: 0; }
+
+  /* ---------- 表单控件 ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field > label { font-size: 12px; color: var(--muted); }
+  .field .required { color: var(--danger); margin-left: 2px; }
+  .input, .select {
+    height: 34px; border: 1px solid var(--border-strong); border-radius: 6px;
+    padding: 0 10px; color: var(--text); background: #fff; outline: none;
+    transition: border-color .15s, box-shadow .15s; min-width: 190px;
+  }
+  .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(44,111,187,.10); }
+  .input::placeholder { color: #9ca3af; }
+  .input[disabled] { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+  .input-search { padding-left: 32px; }
+  .search-wrap { position: relative; }
+  .search-wrap svg.icon { position: absolute; left: 10px; top: 9px; color: #9ca3af; width: 15px; height: 15px; }
+
+  .btn {
+    height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--border-strong);
+    background: #fff; color: var(--text-secondary); display: inline-flex; align-items: center;
+    justify-content: center; gap: 6px; transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: #9ca3af; color: var(--text); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+  .btn-ghost-danger { background: #fff; border-color: #fecaca; color: var(--danger); }
+  .btn-ghost-danger:hover { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
+  .btn-text { border: none; background: none; color: var(--primary); padding: 0 6px; height: 26px; }
+  .btn-text:hover { color: var(--primary-hover); background: var(--primary-light); }
+  .btn-text.danger { color: var(--danger); }
+  .btn-text.danger:hover { background: var(--danger-bg); color: #b91c1c; }
+  .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 5px; }
+  .btn svg.icon { width: 14px; height: 14px; }
+
+  /* ---------- 表格 ---------- */
+  .table-wrap { overflow-x: auto; }
+  table.grid { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; min-width: 892px; }
+  table.grid th {
+    text-align: left; font-weight: 500; color: var(--muted); background: #fafafa;
+    padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 12px;
+  }
+  table.grid td {
+    padding: 10px; border-bottom: 1px solid #f0f2f5; color: var(--text-secondary);
+    vertical-align: middle; overflow-wrap: anywhere;
+  }
+  table.grid tbody tr:hover td { background: #fafcff; }
+  table.grid tbody tr.selected td { background: #f2f7fd; }
+  table.grid td.strong { color: var(--text); font-weight: 500; }
+  table.grid td.num { font-variant-numeric: tabular-nums; }
+  table.grid .actions { display: flex; gap: 2px; }
+  col.c-check { width: 36px; }
+  col.c-code { width: 100px; }
+  col.c-name { width: 218px; }
+  col.c-type { width: 70px; }
+  col.c-pv { width: 66px; }
+  col.c-status { width: 84px; }
+  col.c-days { width: 78px; }
+  col.c-date { width: 100px; }
+  col.c-actions { width: 140px; }
+  col.c-source { width: 112px; }
+  col.c-hours { width: 92px; }
+  col.c-total { width: 124px; }
+  col.c-import { width: 136px; }
+  .cb { width: 14px; height: 14px; accent-color: var(--primary); cursor: pointer; }
+
+  /* 历史用电数据：24 小时明细列（默认折叠） */
+  table.grid.hour-table { table-layout: auto; min-width: 0; }
+  table.grid.hour-table th, table.grid.hour-table td { white-space: nowrap; }
+  .detail-head { cursor: pointer; user-select: none; color: var(--primary); text-align: center; white-space: nowrap; }
+  .detail-head .detail-label { font-weight: 500; }
+  .detail-head svg.icon { width: 12px; height: 12px; margin-left: 4px; vertical-align: -1px; transition: transform .15s; }
+  .hour-table.detail-open .detail-head svg.icon { transform: rotate(90deg); }
+  .detail-subhead { display: none; }
+  .hour-table.detail-open .detail-subhead { display: table-row; }
+  .detail-col { display: none; }
+  .hour-table.detail-open .detail-col { display: table-cell; }
+  table.grid.hour-table th.detail-col {
+    text-align: center; font-size: 11px; padding: 6px 4px; min-width: 46px;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  table.grid.hour-table td.detail-col {
+    text-align: center; font-variant-numeric: tabular-nums; padding: 10px 6px;
+    font-size: 12px; color: var(--text-secondary);
+  }
+  table.grid.hour-table.detail-open td.detail-col { background: #fbfdff; }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px;
+    padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .tag-success { color: #15803d; background: var(--success-bg); border: 1px solid #bbf7d0; }
+  .tag-muted { color: #6b7280; background: #f3f4f6; border: 1px solid #e5e7eb; }
+  .tag-blue { color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; }
+  .tag-violet { color: #6d28d9; background: #f5f3ff; border: 1px solid #ddd6fe; }
+  .tag-warning { color: var(--warning); background: var(--warning-bg); border: 1px solid #fde68a; }
+  .tag-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  .pagination {
+    display: flex; align-items: center; gap: 8px; justify-content: flex-end;
+    padding: 12px 16px; color: var(--muted); font-size: 12.5px;
+  }
+  .page-btn {
+    min-width: 28px; height: 28px; border: 1px solid var(--border); background: #fff;
+    border-radius: 5px; color: var(--text-secondary); padding: 0 8px;
+  }
+  .page-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* ---------- 统计/提示 ---------- */
+  .summary-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 12.5px; color: var(--text-secondary);
+  }
+  .chip b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .chip svg.icon { width: 14px; height: 14px; color: var(--muted); }
+
+  .alert { display: flex; gap: 9px; padding: 10px 13px; border-radius: 6px; font-size: 12.5px; margin: 12px 0; }
+  .alert svg.icon { width: 16px; height: 16px; margin-top: 1px; flex-shrink: 0; }
+  .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  .alert-success { background: var(--success-bg); border: 1px solid #bbf7d0; color: #15803d; }
+  .alert-danger { background: var(--danger-bg); border: 1px solid #fecaca; color: #b91c1c; }
+  .alert-warning { background: var(--warning-bg); border: 1px solid #fde68a; color: #92400e; }
+  .alert ul { margin: 4px 0 0; padding-left: 18px; }
+  .alert li + li { margin-top: 3px; }
+
+  .bulkbar {
+    display: none; align-items: center; gap: 10px; padding: 8px 12px;
+    background: var(--primary-light); border: 1px solid #cfe0f5; border-radius: 6px;
+    color: #1e4f8a; font-size: 12.5px; margin-bottom: 10px;
+  }
+  .bulkbar.show { display: flex; }
+  .bulkbar .btn { margin-left: auto; }
+
+  /* ---------- 客户详情 ---------- */
+  .detail-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .detail-code { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .info-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 16px 22px;
+  }
+  .info-item .k { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .info-item .v { color: var(--text); font-weight: 500; }
+
+  .date-cell { font-variant-numeric: tabular-nums; color: var(--text); }
+  .src { display: inline-flex; align-items: center; gap: 5px; }
+  .src svg.icon { width: 13px; height: 13px; }
+
+  /* ---------- 上传页 ---------- */
+  .step-card .card-head { align-items: center; }
+  .step-no {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--primary-light);
+    color: var(--primary); font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .customer-picked {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-top: 10px; padding: 10px 12px; background: #f8fafc;
+    border: 1px dashed var(--border-strong); border-radius: 6px; font-size: 12.5px;
+  }
+  .customer-picked b { color: var(--text); }
+
+  .format-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .format-card {
+    border: 1px solid var(--border-strong); border-radius: 7px; padding: 13px;
+    cursor: pointer; transition: all .15s; position: relative; background: #fff;
+  }
+  .format-card:hover { border-color: #93b8de; }
+  .format-card.active { border-color: var(--primary); background: #f7fbff; box-shadow: 0 0 0 3px rgba(44,111,187,.08); }
+  .format-card .ft { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); }
+  .format-card .ft svg.icon { width: 16px; height: 16px; color: var(--primary); }
+  .format-card .fd { color: var(--muted); font-size: 12px; margin-top: 6px; line-height: 1.6; }
+  .format-card .cols { margin-top: 8px; font-size: 11.5px; color: #475569; background: #f8fafc; border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; }
+  .format-card .radio {
+    position: absolute; right: 12px; top: 12px; width: 15px; height: 15px;
+    border: 1.5px solid #cbd5e1; border-radius: 50%; background: #fff;
+  }
+  .format-card.active .radio { border-color: var(--primary); }
+  .format-card.active .radio::after {
+    content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--primary);
+  }
+
+  .dropzone {
+    border: 1.5px dashed var(--border-strong); border-radius: 8px;
+    padding: 26px 18px; text-align: center; color: var(--muted);
+    background: #fbfdff; transition: all .15s;
+  }
+  .dropzone:hover { border-color: var(--primary); background: #f6faff; }
+  .dropzone .dz-icon {
+    width: 42px; height: 42px; border-radius: 50%; background: var(--primary-light);
+    color: var(--primary); display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 9px;
+  }
+  .dropzone .dz-icon svg.icon { width: 20px; height: 20px; }
+  .dropzone .dz-title { color: var(--text); font-size: 13.5px; font-weight: 500; }
+  .dropzone .dz-hint { font-size: 12px; margin-top: 5px; }
+  .file-row {
+    display: none; align-items: center; gap: 10px; margin-top: 12px;
+    border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 10px 12px;
+  }
+  .file-row.show { display: flex; }
+  .file-row .fmeta { flex: 1; min-width: 0; }
+  .file-row .fname { font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-row .fsize { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .file-row .ficon { color: var(--success); }
+
+  .result-block { display: none; margin-top: 14px; }
+  .result-block.show { display: block; }
+  .result-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0 2px; }
+  .result-summary .rs { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+  .result-summary .rs .k { font-size: 11.5px; color: var(--muted); }
+  .result-summary .rs .v { font-size: 15px; font-weight: 600; color: var(--text); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .result-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .link-demo { display: inline-flex; align-items: center; gap: 4px; border: none; background: none; color: var(--primary); font-size: 12px; padding: 0; }
+  .link-demo:hover { text-decoration: underline; }
+
+  /* ---------- 弹窗 ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.45);
+    display: none; align-items: flex-start; justify-content: center; z-index: 200;
+    padding: 70px 16px 30px; overflow-y: auto;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 10px; width: 560px; max-width: 100%;
+    box-shadow: 0 20px 50px rgba(15,23,42,.25);
+    animation: pop .16s ease;
+  }
+  .modal.wide { width: 860px; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.99); } to { opacity: 1; transform: none; } }
+  .modal-head {
+    display: flex; align-items: center; gap: 9px; padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .modal-head .close { margin-left: auto; border: none; background: none; color: var(--muted); display: flex; padding: 3px; }
+  .modal-head .close:hover { color: var(--text); }
+  .modal-body { padding: 18px; }
+  .modal-foot {
+    display: flex; justify-content: flex-end; gap: 8px;
+    padding: 13px 18px; border-top: 1px solid var(--border);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .form-item label { display: block; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
+  .form-item .input, .form-item .select { width: 100%; min-width: 0; }
+  .form-item .hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+  .radio-group { display: flex; gap: 18px; align-items: center; min-height: 34px; }
+  .radio-group label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+  .radio-group input { accent-color: var(--primary); }
+  .confirm-text { color: var(--text-secondary); font-size: 13.5px; line-height: 1.7; }
+  .confirm-text b { color: var(--text); }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed; left: 50%; top: 76px; transform: translate(-50%, -8px);
+    background: #111827; color: #fff; padding: 9px 16px; border-radius: 7px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all .2s; z-index: 300;
+    box-shadow: 0 10px 24px rgba(0,0,0,.22);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .muted { color: var(--muted); }
+  .nowrap { white-space: nowrap; }
+  .mono { font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 1100px) {
+    .sidebar, .iconrail { display: none; }
+    .main { margin-left: 0; padding-left: 16px; padding-right: 16px; }
+    .info-grid { grid-template-columns: repeat(2, 1fr); }
+    .format-grid { grid-template-columns: 1fr; }
+    .result-summary { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SVG 图标库 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><line x1="12" y1="16.5" x2="12.01" y2="16.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="7.5" x2="12.01" y2="7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></symbol>
+  <symbol id="i-graph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+</svg>
+
+<!-- 顶部栏 -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><svg class="icon"><use href="#i-zap"/></svg></div>
+    <div>
+      <div class="brand-name">电力交易平台</div>
+      <div class="brand-sub">Power Trading Platform</div>
+    </div>
+  </div>
+  <div class="topdivider"></div>
+  <nav class="breadcrumb">
+    <span>辅助电力交易</span>
+    <svg class="icon"><use href="#i-chevron-right"/></svg>
+    <span>售电用户管理</span>
+    <svg class="icon"><use href="#i-chevron-right"/></svg>
+    <b id="crumbCurrent">客户列表</b>
+  </nav>
+  <div class="topbar-right">
+    <span class="role-badge">内部账号</span>
+    <div class="avatar"><svg class="icon"><use href="#i-users"/></svg></div>
+  </div>
+</header>
+
+<!-- 图标栏 -->
+<div class="iconrail">
+  <div class="rail-item"><svg class="icon"><use href="#i-graph"/></svg></div>
+  <div class="rail-item"><svg class="icon"><use href="#i-sun"/></svg></div>
+  <div class="rail-item"><svg class="icon"><use href="#i-battery"/></svg></div>
+  <div class="rail-item active"><svg class="icon"><use href="#i-zap"/></svg></div>
+  <div class="rail-item"><svg class="icon"><use href="#i-star"/></svg></div>
+  <div class="rail-item"><svg class="icon"><use href="#i-gear"/></svg></div>
+</div>
+
+<!-- 侧边栏 -->
+<aside class="sidebar">
+  <div class="sidebar-header">功能导航</div>
+  <div class="nav-section">
+    <div class="nav-section-title">
+      <svg class="icon"><use href="#i-zap"/></svg><span>辅助电力交易</span>
+    </div>
+    <div class="nav-children">
+      <div class="nav-child">日前用电侧申报V2</div>
+      <div class="nav-child">每日收益</div>
+      <div class="nav-child">用户均价配置</div>
+      <div class="nav-subgroup">
+        <div class="nav-subgroup-title">
+          <svg class="icon"><use href="#i-users"/></svg>
+          <span>售电用户管理</span>
+          <span class="internal-badge">仅内部</span>
+          <svg class="icon chev"><use href="#i-chevron-down"/></svg>
+        </div>
+        <div class="nav-child lvl3 active" data-goto="list">客户列表</div>
+        <div class="nav-child lvl3" data-goto="upload">数据上传</div>
+      </div>
+      <div class="nav-child">多日交易</div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title"><svg class="icon"><use href="#i-graph"/></svg><span>电价分析</span><svg class="icon chev"><use href="#i-chevron-down"/></svg></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title"><svg class="icon"><use href="#i-sun"/></svg><span>光伏发电预测</span><svg class="icon chev"><use href="#i-chevron-down"/></svg></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title"><svg class="icon"><use href="#i-battery"/></svg><span>光储定容测算</span><svg class="icon chev"><use href="#i-chevron-down"/></svg></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="proto-note" id="protoNote">
+    <svg class="icon"><use href="#i-info"/></svg>
+    <span>这是静态页面原型，用于确认页面结构、字段与交互；所有客户和数据均为示例。</span>
+    <button onclick="document.getElementById('protoNote').style.display='none'"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+
+  <!-- ================= 客户列表 ================= -->
+  <section class="view active" id="view-list">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">客户列表</h1>
+        <p class="page-sub">维护售电客户档案，查看历史用电数据上传情况</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="openCustomerModal('create')">
+          <svg class="icon"><use href="#i-plus"/></svg>新建客户
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="filters">
+          <div class="field">
+            <label>关键字</label>
+            <div class="search-wrap">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input class="input input-search" placeholder="搜索电力用户编码 / 名称" style="min-width:260px" />
+            </div>
+          </div>
+          <div class="field">
+            <label>用户类型</label>
+            <select class="select">
+              <option>全部类型</option>
+              <option>医院</option>
+              <option>充电桩</option>
+              <option>商业</option>
+              <option>制造业</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>签约状态</label>
+            <select class="select">
+              <option>全部状态</option>
+              <option>已签约</option>
+              <option>未签约</option>
+            </select>
+          </div>
+          <button class="btn btn-primary">查询</button>
+          <button class="btn"><svg class="icon"><use href="#i-refresh"/></svg>重置</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">客户档案</h2>
+        <span class="card-desc">共 6 位客户</span>
+        <div class="card-head-actions">
+          <button class="btn btn-sm"><svg class="icon"><use href="#i-upload"/></svg>批量导入</button>
+        </div>
+      </div>
+      <div class="card-body tight">
+        <div class="table-wrap">
+          <table class="grid">
+            <colgroup><col class="c-check" /><col class="c-code" /><col class="c-name" /><col class="c-type" /><col class="c-pv" /><col class="c-status" /><col class="c-days" /><col class="c-date" /><col class="c-actions" /></colgroup>
+            <thead>
+              <tr>
+                <th><input type="checkbox" class="cb" /></th>
+                <th>电力用户编码</th>
+                <th>电力用户名称</th>
+                <th>用户类型</th>
+                <th>是否峰谷</th>
+                <th>签约状态</th>
+                <th>已上传天数</th>
+                <th>最近数据日期</th>
+                <th style="text-align:right">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" class="cb" /></td>
+                <td class="strong mono">YHJ279959</td>
+                <td class="strong">鹤山市耀晖能源科技有限公司</td>
+                <td>制造业</td>
+                <td>否</td>
+                <td><span class="tag tag-success"><span class="tag-dot"></span>已签约</span></td>
+                <td class="mono">30 天</td>
+                <td class="mono">2025-04-30</td>
+                <td>
+                  <div class="actions" style="justify-content:flex-end">
+                    <button class="btn-text" onclick="go('detail')">查看</button>
+                    <button class="btn-text" onclick="openCustomerModal('edit','YHJ279959')">编辑</button>
+                    <button class="btn-text danger" onclick="openDeleteModal('鹤山市耀晖能源科技有限公司', 30)">删除</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" /></td>
+                <td class="strong mono">EC388</td>
+                <td class="strong">佛山市杰客贸易有限公司</td>
+                <td>商业</td>
+                <td>是</td>
+                <td><span class="tag tag-success"><span class="tag-dot"></span>已签约</span></td>
+                <td class="mono">31 天</td>
+                <td class="mono">2026-01-31</td>
+                <td>
+                  <div class="actions" style="justify-content:flex-end">
+                    <button class="btn-text" onclick="go('detail')">查看</button>
+                    <button class="btn-text" onclick="openCustomerModal('edit','EC388')">编辑</button>
+                    <button class="btn-text danger" onclick="openDeleteModal('佛山市杰客贸易有限公司', 31)">删除</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" /></td>
+                <td class="strong mono">YHJ300121</td>
+                <td class="strong">佛山市第一人民医院</td>
+                <td>医院</td>
+                <td>是</td>
+                <td><span class="tag tag-success"><span class="tag-dot"></span>已签约</span></td>
+                <td class="mono">0 天</td>
+                <td class="muted">—</td>
+                <td>
+                  <div class="actions" style="justify-content:flex-end">
+                    <button class="btn-text" onclick="go('detail')">查看</button>
+                    <button class="btn-text" onclick="openCustomerModal('edit','YHJ300121')">编辑</button>
+                    <button class="btn-text danger" onclick="openDeleteModal('佛山市第一人民医院', 0)">删除</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" /></td>
+                <td class="strong mono">YHJ300245</td>
+                <td class="strong">南海万科广场</td>
+                <td>商业</td>
+                <td>是</td>
+                <td><span class="tag tag-muted"><span class="tag-dot"></span>未签约</span></td>
+                <td class="mono">12 天</td>
+                <td class="mono">2025-12-31</td>
+                <td>
+                  <div class="actions" style="justify-content:flex-end">
+                    <button class="btn-text" onclick="go('detail')">查看</button>
+                    <button class="btn-text" onclick="openCustomerModal('edit','YHJ300245')">编辑</button>
+                    <button class="btn-text danger" onclick="openDeleteModal('南海万科广场', 12)">删除</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" /></td>
+                <td class="strong mono">EC412</td>
+                <td class="strong">顺德新城充电站</td>
+                <td>充电桩</td>
+                <td>否</td>
+                <td><span class="tag tag-muted"><span class="tag-dot"></span>未签约</span></td>
+                <td class="mono">0 天</td>
+                <td class="muted">—</td>
+                <td>
+                  <div class="actions" style="justify-content:flex-end">
+                    <button class="btn-text" onclick="go('detail')">查看</button>
+                    <button class="btn-text" onclick="openCustomerModal('edit','EC412')">编辑</button>
+                    <button class="btn-text danger" onclick="openDeleteModal('顺德新城充电站', 0)">删除</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb" /></td>
+                <td class="strong mono">YHJ300377</td>
+                <td class="strong">东莞精密制造有限公司</td>
+                <td>制造业</td>
+                <td>否</td>
+                <td><span class="tag tag-success"><span class="tag-dot"></span>已签约</span></td>
+                <td class="mono">7 天</td>
+                <td class="mono">2025-11-07</td>
+                <td>
+                  <div class="actions" style="justify-content:flex-end">
+                    <button class="btn-text" onclick="go('detail')">查看</button>
+                    <button class="btn-text" onclick="openCustomerModal('edit','YHJ300377')">编辑</button>
+                    <button class="btn-text danger" onclick="openDeleteModal('东莞精密制造有限公司', 7)">删除</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span>共 6 条</span>
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">›</button>
+          <select class="select" style="height:28px;min-width:90px;font-size:12px"><option>10 条/页</option><option>20 条/页</option></select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 客户详情 ================= -->
+  <section class="view" id="view-detail">
+    <button class="back-link" onclick="go('list')">
+      <svg class="icon"><use href="#i-arrow-left"/></svg>返回客户列表
+    </button>
+    <div class="page-head">
+      <div>
+        <div class="detail-title">
+          <h1 class="page-title">鹤山市耀晖能源科技有限公司</h1>
+          <span class="tag tag-success"><span class="tag-dot"></span>已签约</span>
+        </div>
+        <p class="page-sub">电力用户编码：<span class="mono">YHJ279959</span></p>
+      </div>
+      <div class="page-actions">
+        <button class="btn" onclick="openCustomerModal('edit','YHJ279959')"><svg class="icon"><use href="#i-edit"/></svg>编辑档案</button>
+        <button class="btn btn-ghost-danger" onclick="openDeleteModal('鹤山市耀晖能源科技有限公司', 30)"><svg class="icon"><use href="#i-trash"/></svg>删除客户</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2 class="card-title">基本信息</h2></div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item"><div class="k">电力用户编码</div><div class="v mono">YHJ279959</div></div>
+          <div class="info-item"><div class="k">用户类型</div><div class="v">制造业</div></div>
+          <div class="info-item"><div class="k">是否峰谷</div><div class="v">否</div></div>
+          <div class="info-item"><div class="k">签约状态</div><div class="v">已签约</div></div>
+          <div class="info-item"><div class="k">创建时间</div><div class="v mono muted" style="font-weight:400">2026-11-20 14:20</div></div>
+          <div class="info-item"><div class="k">最近更新</div><div class="v mono muted" style="font-weight:400">2026-11-20 14:32</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">历史用电数据</h2>
+        <span class="card-desc">按天存储，每天 24 个小时点</span>
+        <div class="card-head-actions">
+          <button class="btn btn-primary btn-sm" onclick="go('upload')"><svg class="icon"><use href="#i-upload"/></svg>上传数据</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="summary-row">
+          <span class="chip"><svg class="icon"><use href="#i-calendar"/></svg>已上传 <b>30</b> 天</span>
+          <span class="chip"><svg class="icon"><use href="#i-clock"/></svg>区间 <b>2025-04-01 ~ 2025-04-30</b></span>
+          <span class="chip"><svg class="icon"><use href="#i-database"/></svg>合计 <b>214.62</b> 兆瓦时</span>
+          <span class="chip"><svg class="icon"><use href="#i-check-circle"/></svg>完整性 <b>24 / 24</b></span>
+        </div>
+
+        <div class="alert alert-info">
+          <svg class="icon"><use href="#i-info"/></svg>
+          <div>同一客户同一天的数据重复上传会被整批拒绝。如需修正历史数据，请先勾选并删除对应日期，再重新上传。</div>
+        </div>
+
+        <div class="bulkbar" id="detailBulkbar">
+          <svg class="icon" style="width:15px;height:15px"><use href="#i-check-circle"/></svg>
+          <span>已选择 <b id="detailSelectedCount">0</b> 天数据</span>
+          <button class="btn btn-sm btn-ghost-danger" onclick="toast('原型演示：已删除选中日期')">
+            <svg class="icon"><use href="#i-trash"/></svg>删除选中日期
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="grid hour-table" id="detailTable">
+            <thead>
+              <tr>
+                <th rowspan="2"><input type="checkbox" class="cb" id="detailCheckAll" /></th>
+                <th rowspan="2">用电日期</th>
+                <th rowspan="2">数据来源</th>
+                <th rowspan="2">小时完整性</th>
+                <th colspan="24" class="detail-head" onclick="toggleHourColumns(this)">
+                  <span class="detail-label">明细</span>
+                  <svg class="icon"><use href="#i-chevron-right"/></svg>
+                </th>
+                <th rowspan="2">日合计（兆瓦时）</th>
+                <th rowspan="2">导入时间</th>
+                <th rowspan="2" style="text-align:right">操作</th>
+              </tr>
+              <tr class="detail-subhead">
+                <th class="detail-col">0</th><th class="detail-col">1</th><th class="detail-col">2</th><th class="detail-col">3</th><th class="detail-col">4</th><th class="detail-col">5</th><th class="detail-col">6</th><th class="detail-col">7</th><th class="detail-col">8</th><th class="detail-col">9</th><th class="detail-col">10</th><th class="detail-col">11</th><th class="detail-col">12</th><th class="detail-col">13</th><th class="detail-col">14</th><th class="detail-col">15</th><th class="detail-col">16</th><th class="detail-col">17</th><th class="detail-col">18</th><th class="detail-col">19</th><th class="detail-col">20</th><th class="detail-col">21</th><th class="detail-col">22</th><th class="detail-col">23</th>
+              </tr>
+            </thead>
+            <tbody id="detailRows">
+              <tr>
+                <td><input type="checkbox" class="cb row-check" /></td>
+                <td class="date-cell">2025-04-30</td>
+                <td><span class="src"><svg class="icon"><use href="#i-table"/></svg><span class="tag tag-blue">交易中心</span></span></td>
+                <td class="mono">24 / 24</td>
+                <td class="mono">7.4821</td>
+                <td class="mono muted">2026-11-20 14:32</td>
+                <td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-30')">删除</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb row-check" /></td>
+                <td class="date-cell">2025-04-29</td>
+                <td><span class="src"><svg class="icon"><use href="#i-table"/></svg><span class="tag tag-blue">交易中心</span></span></td>
+                <td class="mono">24 / 24</td>
+                <td class="mono">7.2064</td>
+                <td class="mono muted">2026-11-20 14:32</td>
+                <td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-29')">删除</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb row-check" /></td>
+                <td class="date-cell">2025-04-28</td>
+                <td><span class="src"><svg class="icon"><use href="#i-table"/></svg><span class="tag tag-blue">交易中心</span></span></td>
+                <td class="mono">24 / 24</td>
+                <td class="mono">7.8140</td>
+                <td class="mono muted">2026-11-20 14:32</td>
+                <td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-28')">删除</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb row-check" /></td>
+                <td class="date-cell">2025-04-27</td>
+                <td><span class="src"><svg class="icon"><use href="#i-table"/></svg><span class="tag tag-blue">交易中心</span></span></td>
+                <td class="mono">24 / 24</td>
+                <td class="mono">6.9317</td>
+                <td class="mono muted">2026-11-20 14:32</td>
+                <td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-27')">删除</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb row-check" /></td>
+                <td class="date-cell">2025-04-26</td>
+                <td><span class="src"><svg class="icon"><use href="#i-table"/></svg><span class="tag tag-blue">交易中心</span></span></td>
+                <td class="mono">24 / 24</td>
+                <td class="mono">7.5532</td>
+                <td class="mono muted">2026-11-20 14:32</td>
+                <td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-26')">删除</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb row-check" /></td>
+                <td class="date-cell">2025-04-25</td>
+                <td><span class="src"><svg class="icon"><use href="#i-table"/></svg><span class="tag tag-blue">交易中心</span></span></td>
+                <td class="mono">24 / 24</td>
+                <td class="mono">6.8209</td>
+                <td class="mono muted">2026-11-20 14:32</td>
+                <td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-25')">删除</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb row-check" /></td>
+                <td class="date-cell">2025-04-24</td>
+                <td><span class="src"><svg class="icon"><use href="#i-table"/></svg><span class="tag tag-blue">交易中心</span></span></td>
+                <td class="mono">24 / 24</td>
+                <td class="mono">7.1703</td>
+                <td class="mono muted">2026-11-20 14:32</td>
+                <td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-24')">删除</button></div></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" class="cb row-check" /></td>
+                <td class="date-cell">2025-04-23</td>
+                <td><span class="src"><svg class="icon"><use href="#i-table"/></svg><span class="tag tag-blue">交易中心</span></span></td>
+                <td class="mono">24 / 24</td>
+                <td class="mono">7.6648</td>
+                <td class="mono muted">2026-11-20 14:32</td>
+                <td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-23')">删除</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span class="muted">仅展示最近 8 天，共 30 天</span>
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">4</button>
+          <button class="page-btn">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 数据上传 ================= -->
+  <section class="view" id="view-upload">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">数据上传</h1>
+        <p class="page-sub">为已建档客户导入历史用电数据，上传前会校验格式、小时完整性与日期连续性</p>
+      </div>
+    </div>
+
+    <div class="card step-card">
+      <div class="card-head"><span class="step-no">1</span><h2 class="card-title">选择客户</h2></div>
+      <div class="card-body">
+        <div style="max-width:460px">
+          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">售电客户<span class="required" style="color:var(--danger)">*</span></label>
+          <select class="select" id="uploadCustomer" style="width:100%" onchange="onUploadCustomerChange()">
+            <option value="">请选择客户（按编码或名称搜索）</option>
+            <option value="YHJ279959" selected>YHJ279959 · 鹤山市耀晖能源科技有限公司</option>
+            <option value="EC388">EC388 · 佛山市杰客贸易有限公司</option>
+            <option value="YHJ300121">YHJ300121 · 佛山市第一人民医院</option>
+            <option value="YHJ300245">YHJ300245 · 南海万科广场</option>
+          </select>
+        </div>
+        <div class="customer-picked" id="customerPicked">
+          <b>鹤山市耀晖能源科技有限公司</b>
+          <span class="muted">YHJ279959</span>
+          <span class="tag tag-muted">制造业</span>
+          <span class="tag tag-muted">峰谷：否</span>
+          <span class="tag tag-success"><span class="tag-dot"></span>已签约</span>
+          <span class="chip" style="padding:2px 8px;font-size:11.5px">已上传 30 天</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card step-card">
+      <div class="card-head"><span class="step-no">2</span><h2 class="card-title">选择文件格式</h2><span class="card-desc">只能选择一种，必须与文件实际格式一致</span></div>
+      <div class="card-body">
+        <div class="format-grid">
+          <div class="format-card active" data-format="trading_center" onclick="selectFormat(this)">
+            <div class="radio"></div>
+            <div class="ft"><svg class="icon"><use href="#i-table"/></svg>交易中心下载版</div>
+            <div class="fd">宽表格式：一行代表一天，24 个小时点横向展开。</div>
+            <div class="cols">序号 · 编码 · 名称 · 日期 · 00:00 … 23:00（共 28 列）</div>
+          </div>
+          <div class="format-card" data-format="miniprogram" onclick="selectFormat(this)">
+            <div class="radio"></div>
+            <div class="ft"><svg class="icon"><use href="#i-list"/></svg>小程序下载版</div>
+            <div class="fd">长表格式：一天 24 行，每小时一行。</div>
+            <div class="cols">序号 · 编码 · 名称 · 用电日期 · 分时 · 实际用电量（兆瓦时）（共 6 列）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card step-card">
+      <div class="card-head"><span class="step-no">3</span><h2 class="card-title">上传文件</h2><span class="card-desc">支持 .xlsx / .xls，单个文件不超过 10 MB</span></div>
+      <div class="card-body">
+        <div class="dropzone" id="dropzone" onclick="pickDemoFile()">
+          <div class="dz-icon"><svg class="icon"><use href="#i-upload"/></svg></div>
+          <div class="dz-title">点击选择文件，或将文件拖拽到此处</div>
+          <div class="dz-hint">请上传当前客户的用电数据文件，文件中只能包含该客户一个编码</div>
+        </div>
+        <div class="file-row" id="fileRow">
+          <div class="ficon"><svg class="icon" style="width:20px;height:20px"><use href="#i-file"/></svg></div>
+          <div class="fmeta">
+            <div class="fname">202504_鹤山市耀晖能源科技有限公司.xlsx</div>
+            <div class="fsize">86.4 KB · 已选择</div>
+          </div>
+          <button class="btn btn-sm" onclick="clearFile(event)">重新选择</button>
+          <button class="btn btn-primary btn-sm" onclick="runValidate()">开始校验</button>
+        </div>
+
+        <!-- 校验成功 -->
+        <div class="result-block" id="resultSuccess">
+          <div class="alert alert-success" style="margin-bottom:0">
+            <svg class="icon"><use href="#i-check-circle"/></svg>
+            <div>
+              <b>校验通过，可以导入</b>
+              <div style="margin-top:2px;color:#166534">格式、24 小时完整性、日期连续性均通过校验。</div>
+            </div>
+          </div>
+          <div class="result-summary">
+            <div class="rs"><div class="k">电力用户编码</div><div class="v mono">YHJ279959</div></div>
+            <div class="rs"><div class="k">日期区间</div><div class="v mono" style="font-size:13px">2025-04-01 ~ 04-30</div></div>
+            <div class="rs"><div class="k">天数 / 数据条数</div><div class="v">30 天 / 720 条</div></div>
+            <div class="rs"><div class="k">总用电量</div><div class="v">214.62 MWh</div></div>
+          </div>
+          <div class="alert alert-warning">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div>文件中的用户名称为“鹤山市耀晖能源科技公司”，与档案名称“鹤山市耀晖能源科技有限公司”不一致。编码一致，将按档案名称导入，请确认是否需要更新档案。</div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-primary" onclick="confirmImport()"><svg class="icon"><use href="#i-check"/></svg>确认导入 30 天数据</button>
+            <button class="btn" onclick="clearFile(event)">取消</button>
+          </div>
+        </div>
+
+        <!-- 校验失败 -->
+        <div class="result-block" id="resultError">
+          <div class="alert alert-danger" style="margin-bottom:0">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div>
+              <b>校验未通过，整批数据不会入库</b>
+              <ul>
+                <li>第 3 行：2025-04-03 缺少 <span class="mono">12:00</span> 的用电量。</li>
+                <li>日期不连续：2025-04-05 与 2025-04-07 之间缺少 2025-04-06。</li>
+                <li>2025-04-08 的数据已存在，请先在客户详情中删除该日期后再上传。</li>
+                <li>电力用户编码不一致：文件为 <span class="mono">EC388</span>，当前客户为 <span class="mono">YHJ279959</span>。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button class="btn" onclick="clearFile(event)">重新选择文件</button>
+            <button class="btn btn-text" onclick="showSuccessDemo()">查看校验通过示例</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <button class="link-demo" onclick="showErrorDemo()">
+            <svg class="icon" style="width:13px;height:13px"><use href="#i-alert"/></svg>查看校验失败示例
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card step-card">
+      <div class="card-head"><span class="step-no">4</span><h2 class="card-title">该客户已上传日期</h2><span class="card-desc">重复日期会被拒绝，可按日期删除后重传</span></div>
+      <div class="card-body">
+        <div class="summary-row">
+          <span class="chip"><svg class="icon"><use href="#i-calendar"/></svg>已上传 <b>30</b> 天</span>
+          <span class="chip"><svg class="icon"><use href="#i-clock"/></svg>最近日期 <b>2025-04-30</b></span>
+        </div>
+        <div class="bulkbar" id="uploadBulkbar">
+          <svg class="icon" style="width:15px;height:15px"><use href="#i-check-circle"/></svg>
+          <span>已选择 <b id="uploadSelectedCount">0</b> 天数据</span>
+          <button class="btn btn-sm btn-ghost-danger" onclick="toast('原型演示：已删除选中日期')"><svg class="icon"><use href="#i-trash"/></svg>删除选中日期</button>
+        </div>
+        <div class="table-wrap">
+          <table class="grid hour-table" id="uploadTable">
+            <thead>
+              <tr>
+                <th rowspan="2"><input type="checkbox" class="cb" id="uploadCheckAll" /></th>
+                <th rowspan="2">用电日期</th>
+                <th rowspan="2">数据来源</th>
+                <th rowspan="2">小时完整性</th>
+                <th colspan="24" class="detail-head" onclick="toggleHourColumns(this)">
+                  <span class="detail-label">明细</span>
+                  <svg class="icon"><use href="#i-chevron-right"/></svg>
+                </th>
+                <th rowspan="2">日合计（兆瓦时）</th>
+                <th rowspan="2" style="text-align:right">操作</th>
+              </tr>
+              <tr class="detail-subhead">
+                <th class="detail-col">0</th><th class="detail-col">1</th><th class="detail-col">2</th><th class="detail-col">3</th><th class="detail-col">4</th><th class="detail-col">5</th><th class="detail-col">6</th><th class="detail-col">7</th><th class="detail-col">8</th><th class="detail-col">9</th><th class="detail-col">10</th><th class="detail-col">11</th><th class="detail-col">12</th><th class="detail-col">13</th><th class="detail-col">14</th><th class="detail-col">15</th><th class="detail-col">16</th><th class="detail-col">17</th><th class="detail-col">18</th><th class="detail-col">19</th><th class="detail-col">20</th><th class="detail-col">21</th><th class="detail-col">22</th><th class="detail-col">23</th>
+              </tr>
+            </thead>
+            <tbody id="uploadRows">
+              <tr><td><input type="checkbox" class="cb upload-check" /></td><td class="date-cell">2025-04-30</td><td><span class="tag tag-blue">交易中心</span></td><td class="mono">24 / 24</td><td class="mono">7.4821</td><td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-30')">删除</button></div></td></tr>
+              <tr><td><input type="checkbox" class="cb upload-check" /></td><td class="date-cell">2025-04-29</td><td><span class="tag tag-blue">交易中心</span></td><td class="mono">24 / 24</td><td class="mono">7.2064</td><td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-29')">删除</button></div></td></tr>
+              <tr><td><input type="checkbox" class="cb upload-check" /></td><td class="date-cell">2025-04-28</td><td><span class="tag tag-blue">交易中心</span></td><td class="mono">24 / 24</td><td class="mono">7.8140</td><td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-28')">删除</button></div></td></tr>
+              <tr><td><input type="checkbox" class="cb upload-check" /></td><td class="date-cell">2025-04-27</td><td><span class="tag tag-blue">交易中心</span></td><td class="mono">24 / 24</td><td class="mono">6.9317</td><td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-27')">删除</button></div></td></tr>
+              <tr><td><input type="checkbox" class="cb upload-check" /></td><td class="date-cell">2025-04-26</td><td><span class="tag tag-blue">交易中心</span></td><td class="mono">24 / 24</td><td class="mono">7.5532</td><td><div class="actions" style="justify-content:flex-end"><button class="btn-text danger" onclick="toast('原型演示：已删除 2025-04-26')">删除</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span class="muted">仅展示最近 5 天，共 30 天</span>
+          <button class="page-btn">‹</button><button class="page-btn active">1</button><button class="page-btn">2</button><button class="page-btn">3</button><button class="page-btn">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 新建/编辑客户弹窗 -->
+<div class="modal-overlay" id="modalCustomer">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="customerModalTitle">新建客户</h3>
+      <button class="close" onclick="closeModal('modalCustomer')"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-item full">
+          <label>电力用户编码<span class="required">*</span></label>
+          <input class="input" id="formCode" placeholder="例如 YHJ279959" />
+          <div class="hint" id="codeHint">创建后不可修改；上传的 Excel 中编码必须与此一致。</div>
+        </div>
+        <div class="form-item full">
+          <label>电力用户名称<span class="required">*</span></label>
+          <input class="input" id="formName" placeholder="请输入电力用户名称" />
+        </div>
+        <div class="form-item">
+          <label>用户类型<span class="required">*</span></label>
+          <select class="select" id="formType" onchange="onTypeChange()">
+            <option value="">请选择</option>
+            <option value="hospital">医院</option>
+            <option value="charging">充电桩</option>
+            <option value="commercial">商业</option>
+            <option value="manufacturing">制造业</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>是否峰谷<span class="required">*</span></label>
+          <div class="radio-group">
+            <label><input type="radio" name="peak" value="1" />是</label>
+            <label><input type="radio" name="peak" value="0" checked />否</label>
+          </div>
+          <div class="hint">选择“医院”时会自动默认“是”，仍可手动修改。</div>
+        </div>
+        <div class="form-item full">
+          <label>签约状态<span class="required">*</span></label>
+          <div class="radio-group">
+            <label><input type="radio" name="status" value="signed" checked />已签约</label>
+            <label><input type="radio" name="status" value="unsigned" />未签约</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modalCustomer')">取消</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 删除客户确认 -->
+<div class="modal-overlay" id="modalDelete">
+  <div class="modal" style="width:460px">
+    <div class="modal-head">
+      <h3>删除客户</h3>
+      <button class="close" onclick="closeModal('modalDelete')"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-text">
+        确定要删除客户 <b id="deleteName">鹤山市耀晖能源科技有限公司</b> 吗？
+        <div style="margin-top:8px;color:var(--danger)">该客户已上传的 <b id="deleteDays">30</b> 天历史用电数据将一并删除，操作不可恢复。</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modalDelete')">取消</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const FORMAT_LABELS = { trading_center: '交易中心', miniprogram: '小程序' };
+  const SAMPLE_VALUES = [1.3003,0.32008,0.28004,0.28007,0.18004,0.36007,0.70019,0.86027,0.44034,0.28036,0.09973,0.07988,0.24014,0.26011,0.06,0.09946,0.13928,0.03994,0.03973,0.30027,0.38027,0.16014,0.10004,0.18003];
+
+  /* ---------- 视图切换 ---------- */
+  const crumbMap = { list: '客户列表', detail: '客户详情', upload: '数据上传' };
+  function go(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+    document.getElementById('crumbCurrent').textContent = crumbMap[view] || '';
+    document.querySelectorAll('.nav-child.lvl3').forEach(el => {
+      el.classList.toggle('active', el.dataset.goto === (view === 'detail' ? 'list' : view));
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('.nav-child.lvl3').forEach(el => {
+    el.addEventListener('click', () => go(el.dataset.goto));
+  });
+
+  /* ---------- 弹窗 ---------- */
+  function openModal(id) { document.getElementById(id).classList.add('show'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('show'); });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.show').forEach(ov => ov.classList.remove('show'));
+  });
+
+  /* ---------- 客户表单 ---------- */
+  function openCustomerModal(mode, code) {
+    const isEdit = mode === 'edit';
+    document.getElementById('customerModalTitle').textContent = isEdit ? '编辑客户' : '新建客户';
+    const codeInput = document.getElementById('formCode');
+    codeInput.value = isEdit ? code : '';
+    codeInput.disabled = isEdit;
+    document.getElementById('codeHint').textContent = isEdit
+      ? '电力用户编码创建后不可修改。'
+      : '创建后不可修改；上传的 Excel 中编码必须与此一致。';
+    document.getElementById('formName').value = isEdit
+      ? (code === 'EC388' ? '佛山市杰客贸易有限公司' : code === 'YHJ300121' ? '佛山市第一人民医院' : '鹤山市耀晖能源科技有限公司')
+      : '';
+    document.getElementById('formType').value = isEdit ? (code === 'YHJ300121' ? 'hospital' : 'manufacturing') : '';
+    setPeak(isEdit && code === 'YHJ300121' ? '1' : '0');
+    openModal('modalCustomer');
+  }
+  function onTypeChange() {
+    const type = document.getElementById('formType').value;
+    if (type === 'hospital') setPeak('1');
+    else setPeak('0');
+  }
+  function setPeak(val) {
+    document.querySelectorAll('input[name="peak"]').forEach(r => { r.checked = r.value === val; });
+  }
+  function saveCustomer() {
+    const code = document.getElementById('formCode').value.trim();
+    const name = document.getElementById('formName').value.trim();
+    if (!code || !name) { toast('请填写电力用户编码和名称'); return; }
+    closeModal('modalCustomer');
+    toast('原型演示：客户档案已保存');
+  }
+
+  /* ---------- 删除客户 ---------- */
+  function openDeleteModal(name, days) {
+    document.getElementById('deleteName').textContent = name;
+    document.getElementById('deleteDays').textContent = days;
+    openModal('modalDelete');
+  }
+  function confirmDelete() {
+    closeModal('modalDelete');
+    toast('原型演示：客户及其历史数据已删除');
+  }
+
+  /* ---------- 勾选 ---------- */
+  function bindChecks(rowSelector, checkAllId, bulkbarId, countId) {
+    const rows = () => Array.from(document.querySelectorAll(rowSelector));
+    const checkAll = document.getElementById(checkAllId);
+    const bulkbar = document.getElementById(bulkbarId);
+    const count = document.getElementById(countId);
+    function sync() {
+      const checked = rows().filter(cb => cb.checked);
+      count.textContent = checked.length;
+      bulkbar.classList.toggle('show', checked.length > 0);
+      rows().forEach(cb => cb.closest('tr').classList.toggle('selected', cb.checked));
+      if (checkAll) checkAll.checked = checked.length === rows().length && rows().length > 0;
+    }
+    if (checkAll) checkAll.addEventListener('change', () => { rows().forEach(cb => { cb.checked = checkAll.checked; }); sync(); });
+    rows().forEach(cb => cb.addEventListener('change', sync));
+  }
+  bindChecks('.row-check', 'detailCheckAll', 'detailBulkbar', 'detailSelectedCount');
+  bindChecks('.upload-check', 'uploadCheckAll', 'uploadBulkbar', 'uploadSelectedCount');
+
+  /* ---------- 历史用电数据：24 小时明细列（默认折叠） ---------- */
+  function toggleHourColumns(head) {
+    const table = head.closest('table');
+    const open = !table.classList.contains('detail-open');
+    table.classList.toggle('detail-open', open);
+    head.querySelector('.detail-label').textContent = open ? '明细（0-23点）' : '明细';
+  }
+  document.querySelectorAll('table.hour-table tbody tr').forEach(tr => {
+    const anchor = tr.children[3];
+    if (!anchor) return;
+    const frag = document.createDocumentFragment();
+    SAMPLE_VALUES.forEach(v => {
+      const td = document.createElement('td');
+      td.className = 'detail-col mono';
+      td.textContent = v.toFixed(5);
+      frag.appendChild(td);
+    });
+    anchor.after(frag);
+  });
+
+  /* ---------- 上传页 ---------- */
+  function selectFormat(el) {
+    document.querySelectorAll('.format-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function pickDemoFile() {
+    document.getElementById('fileRow').classList.add('show');
+    document.getElementById('resultSuccess').classList.remove('show');
+    document.getElementById('resultError').classList.remove('show');
+  }
+  function clearFile(e) {
+    if (e) e.stopPropagation();
+    document.getElementById('fileRow').classList.remove('show');
+    document.getElementById('resultSuccess').classList.remove('show');
+    document.getElementById('resultError').classList.remove('show');
+  }
+  function runValidate() {
+    document.getElementById('resultError').classList.remove('show');
+    document.getElementById('resultSuccess').classList.add('show');
+    document.getElementById('resultSuccess').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function showErrorDemo() {
+    document.getElementById('resultSuccess').classList.remove('show');
+    document.getElementById('fileRow').classList.add('show');
+    document.getElementById('resultError').classList.add('show');
+    document.getElementById('resultError').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function showSuccessDemo() {
+    document.getElementById('resultError').classList.remove('show');
+    document.getElementById('resultSuccess').classList.add('show');
+  }
+  function confirmImport() {
+    toast('原型演示：已导入 30 天、720 条数据');
+    go('detail');
+  }
+  function onUploadCustomerChange() {
+    const sel = document.getElementById('uploadCustomer');
+    const picked = document.getElementById('customerPicked');
+    const map = {
+      YHJ279959: ['鹤山市耀晖能源科技有限公司', '制造业', '否', '已签约', '已上传 30 天'],
+      EC388: ['佛山市杰客贸易有限公司', '商业', '是', '已签约', '已上传 31 天'],
+      YHJ300121: ['佛山市第一人民医院', '医院', '是', '已签约', '已上传 0 天'],
+      YHJ300245: ['南海万科广场', '商业', '是', '未签约', '已上传 12 天']
+    };
+    const v = map[sel.value];
+    if (!v) { picked.style.display = 'none'; return; }
+    picked.style.display = 'flex';
+    picked.innerHTML = `<b>${v[0]}</b><span class="muted">${sel.value}</span>
+      <span class="tag tag-muted">${v[1]}</span><span class="tag tag-muted">峰谷：${v[2]}</span>
+      <span class="tag ${v[3] === '已签约' ? 'tag-success' : 'tag-muted'}"><span class="tag-dot"></span>${v[3]}</span>
+      <span class="chip" style="padding:2px 8px;font-size:11.5px">${v[4]}</span>`;
+  }
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>27 年签约指导 · 原型图</title>
+<link rel="stylesheet" href="vendor/element-plus.css" />
+<style>
+  :root{
+    --bg1:#f7f9fc; --bg2:#edf1f7; --card:#ffffff; --line:#dfe7f1; --line-soft:#edf1f6;
+    --txt:#1f2937; --muted:#6b7280; --muted2:#8b95a5;
+    --blue:#2563eb; --blue-d:#1d4ed8; --blue-l:#eef4ff;
+    --teal:#0f766e; --teal-l:#e8f6f3;
+    --amber:#b45309; --amber-l:#fff7e8;
+    --red:#dc2626; --red-l:#fef2f2;
+    --violet:#6d28d9; --violet-l:#f3efff;
+    --shadow:0 1px 2px rgba(15,23,42,.05), 0 8px 24px -12px rgba(15,23,42,.18);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:0 0 56px;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--txt);
+    background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%;max-width:none;margin:0;padding:20px 24px 48px;}
+  /* 左右分栏：左侧配置 / 右侧结果 */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;}
+  .left-col,.right-col{min-width:0;}
+  .right-col{
+    position:sticky;top:64px;align-self:start;
+    max-height:calc(100vh - 84px);overflow:auto;padding-bottom:6px;
+  }
+  .left-col .grid3{grid-template-columns:1fr;}
+  .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  .left-col .grid3 > .pv-col{grid-column:1 / -1;}
+  .left-col .grid3 > div + div{border-top:1px dashed var(--line);padding-top:16px;}
+  .right-col .hero{grid-template-columns:repeat(2,1fr);}
+  /* 结果区补充指标 */
+  .mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px 18px;background:#f8fafd;border-bottom:1px solid var(--line);}
+  .mini-stats .k{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px;}
+  .mini-stats b{font-size:17px;font-weight:700;letter-spacing:-.2px;}
+  .mini-stats i{font-style:normal;font-size:10.5px;color:var(--muted2);margin-left:3px;}
+  .sum-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 18px 0;}
+  .sum-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe;}
+  .sum-card .sc-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;margin-bottom:6px;}
+  .sc-row{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-top:1px dashed #e7eef7;font-size:11.5px;color:var(--muted);}
+  .sum-card .sc-h + .sc-row{border-top:0;}
+  .sc-row b{margin-left:auto;font-size:15px;color:var(--txt);}
+  .sc-row i{font-style:normal;font-size:10.5px;color:var(--muted2);}
+  .pv-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 18px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe;}
+  .pv-item span{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;}
+  .pv-item b{font-size:16px;font-weight:700;}
+  .pv-item i{font-style:normal;font-size:10.5px;color:var(--muted2);margin-left:2px;}
+  .pv-item b.neg{color:var(--red);}
+  .pv-item.hi{background:#eef4ff;border:1px solid #d6e4ff;border-radius:8px;padding:6px 10px;margin:-6px 0;}
+  .pv-item.hi b{color:var(--blue-d);}
+  .right-col table{font-size:11.5px;}
+  .right-col thead th,.right-col tbody td{padding:8px 6px;}
+  /* 顶部原型切换 */
+  .proto-bar{
+    position:sticky;top:0;z-index:30;
+    display:flex;align-items:center;gap:14px;
+    padding:10px 26px;background:rgba(255,255,255,.92);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(8px);
+  }
+  .proto-bar .brand{font-weight:700;font-size:15px;letter-spacing:.2px;}
+  .proto-bar .brand small{font-weight:500;color:var(--muted2);margin-left:8px;font-size:12px;}
+  .nav-tabs{display:flex;gap:4px;padding:3px;background:#eef2f8;border-radius:10px;margin-left:auto;}
+  .nav-tabs button{
+    border:0;background:transparent;color:var(--muted);
+    font-size:13px;padding:7px 16px;border-radius:8px;cursor:pointer;font-family:inherit;
+  }
+  .nav-tabs button.on{background:#fff;color:var(--blue-d);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.12);}
+  /* 页头 */
+  .page-head{display:flex;align-items:flex-end;gap:16px;margin:6px 0 16px;}
+  .page-head h1{font-size:21px;margin:0;letter-spacing:.2px;}
+  .page-head p{margin:4px 0 0;color:var(--muted);font-size:13px;}
+  .page-head .spacer{flex:1;}
+  .badge-extrap{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--amber-l);color:var(--amber);border:1px solid #f3d9a8;}
+  /* 卡片 */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;
+  }
+  .card-h{
+    display:flex;align-items:center;gap:10px;
+    padding:13px 18px;background:linear-gradient(180deg,#fbfcfe 0%,#f7f9fc 100%);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .card-h h3{margin:0;font-size:14.5px;font-weight:650;}
+  .card-h .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--blue-l);color:var(--blue-d);}
+  .card-h .tag.teal{background:var(--teal-l);color:var(--teal);}
+  .card-h .tag.amber{background:var(--amber-l);color:var(--amber);}
+  .card-h .spacer{flex:1;}
+  .card-b{padding:16px 18px;}
+  /* 工具条 */
+  .toolbar{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;}
+  .fld{display:flex;flex-direction:column;gap:6px;min-width:132px;}
+  .fld > label{font-size:12.5px;font-weight:600;color:#334155;}
+  .fld .hint{font-size:11px;color:var(--muted2);}
+  input[type="text"],input[type="number"],select{
+    height:34px;border:1px solid #d7e0ec;border-radius:8px;padding:0 10px;
+    font-size:13px;color:var(--txt);background:#fff;font-family:inherit;outline:none;
+    width:100%;max-width:200px;
+  }
+  input:focus,select:focus{border-color:#9dbcf5;box-shadow:0 0 0 3px rgba(37,99,235,.10);}
+  .btn{
+    height:34px;padding:0 16px;border-radius:8px;border:1px solid #d7e0ec;background:#fff;
+    color:var(--txt);font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .btn:hover{border-color:#b9cbe4;background:#fbfcff;}
+  .btn.primary{background:linear-gradient(180deg,#3b82f6,#2563eb);border-color:#2563eb;color:#fff;font-weight:600;}
+  .btn.primary:hover{filter:brightness(1.04);}
+  .btn.sm{height:28px;padding:0 12px;font-size:12px;}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--blue-d);}
+  /* 数值输入（模拟 Element Plus el-input-number） */
+  .num{
+    display:flex;align-items:stretch;height:34px;width:100%;max-width:200px;background:#fff;
+    border:1px solid #d7e0ec;border-radius:8px;overflow:hidden;transition:.15s;
+  }
+  .num:hover{border-color:#b9cbe4;}
+  .num:focus-within{border-color:#9dbcf5;box-shadow:0 0 0 3px rgba(37,99,235,.10);}
+  .num input{
+    flex:1;min-width:0;width:100%;max-width:none;height:100%;border:0;border-radius:0;background:transparent;
+    text-align:left;font-size:13px;color:var(--txt);padding:0 10px;outline:none;
+    font-family:inherit;box-shadow:none;
+  }
+  .num .steps{
+    display:flex;flex-direction:column;width:22px;flex:none;
+    border-left:1px solid #e4ebf4;background:#f7f9fc;
+  }
+  .num .steps button{
+    flex:1;border:0;background:transparent;padding:0;cursor:pointer;font-size:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .num .steps button + button{border-top:1px solid #e4ebf4;}
+  .num .steps button::before{
+    content:"";border-left:4px solid transparent;border-right:4px solid transparent;
+  }
+  .num .steps button[data-dir="up"]::before{border-bottom:5px solid #9aa7b8;}
+  .num .steps button[data-dir="down"]::before{border-top:5px solid #9aa7b8;}
+  .num .steps button:hover{background:#eef3fa;}
+  .num .steps button:active{background:#e3ecf8;}
+  .curve-points .num{height:30px;}
+  .curve-points .num .steps{width:18px;}
+  .curve-points .num input{font-size:12px;padding:0 3px;}
+  /* 客户选择 */
+  .type-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+  .chip{
+    font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid #dbe4f0;
+    background:#fff;color:#475569;cursor:pointer;
+  }
+  .chip.on{background:var(--blue-l);border-color:#bdd3f8;color:var(--blue-d);font-weight:600;}
+  .chip .n{color:var(--muted2);font-weight:400;margin-left:4px;}
+  .cust-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px;}
+  .cust{
+    border:1px solid #e3eaf4;border-radius:10px;padding:12px 13px;background:#fff;
+    position:relative;transition:.15s;cursor:pointer;
+  }
+  .cust:hover{border-color:#bdd3f8;box-shadow:0 4px 14px -8px rgba(37,99,235,.35);}
+  .cust.on{border-color:#8fb6f2;background:linear-gradient(180deg,#fbfdff,#f4f8ff);box-shadow:0 0 0 2px rgba(37,99,235,.07);}
+  .cust.off{opacity:.62;}
+  .cust-top{display:flex;align-items:flex-start;gap:8px;}
+  .cust-top .cb{
+    width:16px;height:16px;border:1.5px solid #c3cfe0;border-radius:5px;margin-top:1px;flex:none;
+    display:flex;align-items:center;justify-content:center;background:#fff;
+  }
+  .cust.on .cb{background:var(--blue);border-color:var(--blue);}
+  .cust.on .cb::after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);}
+  .cust-name{font-size:13.5px;font-weight:600;line-height:1.35;}
+  .cust-code{font-size:11px;color:var(--muted2);margin-top:2px;}
+  .cust-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;}
+  .pill{font-size:11px;padding:2px 7px;border-radius:6px;background:#f2f5fa;color:#5b6675;}
+  .pill.ok{background:var(--teal-l);color:var(--teal);}
+  .pill.miss{background:var(--red-l);color:var(--red);}
+  .pill.ext{background:var(--amber-l);color:var(--amber);}
+  .pill.q{background:#eef4ff;color:var(--blue-d);}
+  .cust-foot{display:flex;align-items:center;gap:8px;margin-top:10px;}
+  .cust-foot select{height:28px;font-size:12px;flex:1;min-width:0;}
+  .mini-link{font-size:12px;color:var(--blue-d);cursor:pointer;white-space:nowrap;}
+  /* 客户三态 / 配置组 */
+  .cust-tag{
+    position:absolute;top:9px;right:9px;font-size:10.5px;line-height:1.2;
+    padding:3px 8px;border-radius:999px;background:#f1f4f9;color:#7b8797;
+    border:1px solid #e3e9f2;white-space:nowrap;
+  }
+  .cust-tag.solid{
+    background:var(--gc,#2563eb);color:#fff;border-color:transparent;font-weight:600;
+    box-shadow:0 2px 6px -2px rgba(15,23,42,.35);
+  }
+  .cust-tag.solid .lk{font-size:9px;margin-left:3px;vertical-align:1px;}
+  .cust.unassigned .cust-top{padding-right:56px;}
+  .cust.on .cust-top{padding-right:0;}
+  .cust.draft,.cust.locked{cursor:default;}
+  .cust.draft .cb,.cust.locked .cb{display:none;}
+  .cust.draft,.cust.locked{
+    background:var(--gcl,#f8fafc);
+    border:1.5px solid var(--gc,#cbd5e1);
+    border-left:4px solid var(--gc,#cbd5e1);
+    padding-left:11px;
+  }
+  .cust.draft .cust-top,.cust.locked .cust-top{padding-right:84px;}
+  .cust.draft:hover,.cust.locked:hover{box-shadow:none;}
+  .cust .dot-mark{
+    width:9px;height:9px;border-radius:50%;background:var(--gc,#94a3b8);
+    margin-top:5px;flex:none;box-shadow:0 0 0 3px var(--gcl,#f1f5f9);
+  }
+  .cust-assign-row{display:flex;justify-content:flex-end;margin-top:9px;}
+  .cust-assign{
+    height:24px;padding:0 9px;border-radius:7px;border:1px solid #d7e0ec;background:#fff;
+    color:#41506b;font-size:11.5px;font-family:inherit;cursor:pointer;line-height:1;
+  }
+  .cust-assign:hover:not(:disabled){border-color:#9dbcf5;color:var(--blue-d);background:#fbfdff;}
+  .cust-assign:disabled{cursor:not-allowed;color:#9aa7b8;background:#f7f9fc;border-color:#e6ecf5;}
+  /* 分配到已有配置组：自绘浮层 */
+  .assign-menu{
+    position:fixed;z-index:80;min-width:190px;background:#fff;border:1px solid #dbe4f0;
+    border-radius:12px;box-shadow:0 12px 30px -12px rgba(15,23,42,.35);padding:6px;
+  }
+  .assign-menu .am-h{font-size:11px;color:var(--muted2);padding:4px 8px 6px;}
+  .assign-menu .am-item{
+    display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;
+    cursor:pointer;font-size:12px;color:var(--txt);
+  }
+  .assign-menu .am-item:hover{background:#f4f7fb;}
+  .assign-menu .am-dot{width:8px;height:8px;border-radius:50%;flex:none;}
+  .assign-menu .am-item b{font-weight:600;}
+  .assign-menu .am-count{margin-left:auto;color:var(--muted2);font-size:11px;}
+  .cust-actions{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px dashed #e5ecf6;}
+  .cust-actions .sum{font-size:13px;color:var(--muted);}
+  .cust-actions .sum b{color:var(--txt);font-size:15px;margin:0 2px;}
+  .cust-actions .spacer{flex:1;}
+  .btn:disabled,.btn.primary:disabled{
+    cursor:not-allowed;opacity:.55;filter:none;background:#f1f4f9;
+    border-color:#e0e6ef;color:#9aa7b8;box-shadow:none;
+  }
+  .group-card .card-h{position:relative;padding-left:22px;}
+  .group-card .card-h::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gc,#94a3b8);
+  }
+  .group-count{font-size:11.5px;color:var(--muted);}
+  .gmembers{background:#f8fafd;border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;margin-bottom:16px;}
+  .gmembers-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--txt);margin-bottom:8px;}
+  .gmembers-h b{font-size:14px;color:var(--gc,#2563eb);}
+  .gmembers-hint{margin-left:auto;font-size:11px;color:var(--muted2);font-weight:400;}
+  .gmembers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+  .gm-card{position:relative;min-width:0;padding:7px 26px 7px 9px;border-radius:8px;
+    background:var(--gcl,#eff4ff);border:1px solid var(--gc,#2563eb);}
+  .gm-card .gm-n{font-size:12px;font-weight:650;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .gm-card .gm-m{font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .gm-card .gm-q{font-size:10.5px;color:var(--gc,#2563eb);font-weight:600;margin-top:3px;}
+  .gm-card .gm-x{position:absolute;top:4px;right:4px;width:18px;height:18px;padding:0;border:0;border-radius:50%;
+    background:rgba(255,255,255,.8);color:var(--muted);font-size:13px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-family:inherit;}
+  .gm-card .gm-x:hover{background:#fee2e2;color:var(--red);}
+  .group-card.locked .gm-card{border-style:dashed;}
+  .gm-empty{font-size:11.5px;color:var(--muted2);}
+  .pv-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .std-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;}
+  .std-row > .fld,.std-row .std-month-fields > .fld{min-width:0;}
+  .row4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start;}
+  .seg{display:flex;width:100%;max-width:200px;}
+  .seg .el-radio-button{flex:1;min-width:0;}
+  .seg .el-radio-button__inner{width:100%;padding:8px 0;font-size:12.5px;font-weight:500;box-shadow:none;}
+  .seg .el-radio-button:first-child .el-radio-button__inner{border-left:1px solid var(--el-border-color);border-radius:4px 0 0 4px;}
+  .seg .el-radio-button:last-child .el-radio-button__inner{border-radius:0 4px 4px 0;}
+  .seg.is-disabled .el-radio-button__inner{opacity:.6;}
+  .std-month-fields{display:contents;}
+  .pv-fields{display:contents;}
+  .pv-notes{display:flex;align-items:baseline;gap:12px;flex-wrap:nowrap;white-space:nowrap;margin-top:10px;}
+  .pv-notes .inline-note{display:block;margin:0;}
+  .cfg-sec{border:1px solid transparent;border-radius:12px;padding:14px 16px;}
+  .cfg-blue{background:linear-gradient(135deg,#eef5ff 0%,#f8fbff 55%,#fff 100%);border-color:#dbe7f8;}
+  .cfg-slate{background:linear-gradient(135deg,#f3f6fb 0%,#fafcfe 55%,#fff 100%);border-color:#e3eaf3;}
+  .cfg-teal{background:linear-gradient(135deg,#ecfaf6 0%,#f7fdfb 55%,#fff 100%);border-color:#d3eee7;}
+  .cfg-violet{background:linear-gradient(135deg,#f6f2ff 0%,#fbf8ff 55%,#fff 100%);border-color:#e8dcfb;}
+  .cfg-amber{background:linear-gradient(135deg,#fff8ee 0%,#fffdf8 55%,#fff 100%);border-color:#f6e4c9;}
+  .cfg-amber .sub-h{color:#b45309;}
+  .cfg-blue .sub-h{color:#1d4ed8;}
+  .cfg-slate .sub-h{color:#475569;}
+  .cfg-teal .sub-h{color:#0f766e;}
+  .cfg-violet .sub-h{color:#7c3aed;}
+  .confirm-text{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted);}
+  .confirm-text b{color:var(--txt);}
+  .group-card.locked{border-color:#bfe6dc;}
+  .group-card.locked .card-b{opacity:.62;}
+  .group-card.locked .card-h{background:linear-gradient(180deg,#f7fdfa,#eefaf5);}
+  .group-card .row2 .fld{min-width:0;}
+  .btn.danger{color:var(--red);border-color:#f3c4c4;background:var(--red-l);}
+  /* 配置网格 */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;}
+  .sub-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:.2px;color:#0f172a;margin:0 0 12px;}
+  .sub-h .dot{width:3px;height:14px;border-radius:2px;background:var(--blue);flex:none;}
+  .sub-h .dot.teal{background:var(--teal);}
+  .sub-h .dot.violet{background:var(--violet);}
+  .sub-h .dot.gray{background:#94a3b8;}
+  .sub-h .dot.amber{background:#f59e0b;}
+  .rows{display:flex;flex-direction:column;gap:10px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .inline-note{font-size:11.5px;color:var(--muted2);line-height:1.6;}
+  .inline-note.warn{color:var(--amber);}
+  .sum-bar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);}
+  .sum-bar b{color:var(--teal);}
+  .sum-bar b.bad{color:var(--red);}
+  /* 结果页签 */
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line-soft);padding:0 18px;background:#fff;}
+  .tabs button{
+    border:0;background:transparent;padding:13px 16px;font-size:13.5px;color:var(--muted);
+    cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px;
+  }
+  .tabs button.on{color:var(--blue-d);font-weight:650;border-bottom-color:var(--blue);}
+  .hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 18px 6px;}
+  .kpi{border:1px solid #e6edf6;border-radius:10px;padding:12px 14px;background:linear-gradient(180deg,#fcfdff,#f8fafd);}
+  .kpi .t{font-size:11.5px;color:var(--muted);}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:6px;letter-spacing:.3px;}
+  .kpi .v small{font-size:11.5px;font-weight:500;color:var(--muted2);margin-left:4px;}
+  .kpi.main{background:linear-gradient(180deg,#f2f7ff,#e9f1fe);border-color:#c9dcfa;}
+  .kpi.main .v{color:var(--blue-d);}
+  .kpi.good .v{color:var(--teal);}
+  .tbl-wrap{padding:10px 18px 18px;overflow:auto;}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;}
+  thead th{
+    text-align:right;font-weight:600;color:#5b6675;background:#f7f9fc;
+    padding:9px 10px;border-bottom:1px solid #e7eef7;white-space:nowrap;
+  }
+  thead th:first-child,thead th:nth-child(2){text-align:left;}
+  tbody td{padding:9px 10px;text-align:right;border-bottom:1px solid #f1f5fa;color:#334155;white-space:nowrap;}
+  tbody td:first-child,tbody td:nth-child(2){text-align:left;}
+  tbody tr:hover td{background:#fafcff;}
+  tbody tr.total td{font-weight:700;background:#f7f9fc;border-top:1px solid #e2eaf4;}
+  .num-pos{color:var(--teal);}
+  .num-blue{color:var(--blue-d);}
+  /* 图表 */
+  .chart-box{padding:6px 18px 18px;}
+  .legend{display:flex;gap:16px;font-size:11.5px;color:var(--muted);padding:0 18px 8px;}
+  .legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+  /* 提示条 */
+  .notice{
+    display:flex;gap:10px;align-items:flex-start;
+    border-radius:10px;padding:11px 14px;font-size:12.5px;line-height:1.55;margin-bottom:16px;
+  }
+  .notice.amber{background:var(--amber-l);border:1px solid #f3d9a8;color:#8a5a10;}
+  .notice.red{background:var(--red-l);border:1px solid #f6c9c9;color:#a12424;}
+  .notice.scope{background:#eef4ff;border:1px solid #d6e4ff;color:#1e3a8a;margin:14px 18px 0;}
+  .notice.scope.warn{background:var(--amber-l);border-color:#f3d9a8;color:#8a5a10;}
+  .notice.scope b{font-weight:700;}
+  .notice b{font-weight:700;}
+  /* 轻提示 */
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translateX(-50%);
+    background:rgba(23,32,48,.92);color:#fff;font-size:12.5px;
+    padding:9px 16px;border-radius:999px;z-index:90;
+    box-shadow:0 10px 24px -10px rgba(15,23,42,.5);animation:toastIn .18s ease-out;
+  }
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,8px);}to{opacity:1;transform:translate(-50%,0);}}
+  /* 覆盖表 */
+  .cov-tbl td .miss-list{color:var(--red);font-size:11.5px;}
+  .status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;}
+  .status-dot.ok{background:#12a58a;}
+  .status-dot.miss{background:#e05252;}
+  .status-dot.ext{background:#e0a33c;}
+  /* 弹窗 */
+  .modal-mask{
+    position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;
+    align-items:center;justify-content:center;z-index:60;padding:20px;
+  }
+  .modal-mask.on{display:flex;}
+  .modal{
+    width:min(720px,100%);background:#fff;border-radius:14px;overflow:hidden;
+    box-shadow:0 24px 60px -20px rgba(15,23,42,.45);
+  }
+  .modal-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line-soft);}
+  .modal-h h3{margin:0;font-size:14.5px;}
+  .modal-h .spacer{flex:1;}
+  .modal-h .x{border:0;background:transparent;font-size:18px;color:var(--muted);cursor:pointer;line-height:1;}
+  .modal-b{padding:16px 18px;}
+  .modal-f{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--line-soft);background:#fafcff;}
+  .curve-points{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:12px;}
+  .curve-points .fld{min-width:0;}
+  .curve-points input{height:30px;font-size:12px;padding:0 6px;}
+  .price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px;}
+  .hoverable{cursor:pointer;}
+  @media (max-width:1100px){
+    .layout{grid-template-columns:1fr;}
+    .right-col{position:static;max-height:none;overflow:visible;}
+    .left-col .grid3{grid-template-columns:1fr;}
+    .row4{grid-template-columns:1fr 1fr;}
+    .grid3,.grid2{grid-template-columns:1fr;}
+    .hero{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div class="brand">27 年签约指导 <small>原型图 · 基准年 2026 / 签约年 2027</small></div>
+  <div class="nav-tabs">
+    <button class="on" data-page="sign">签约指导</button>
+    <button data-page="config">参数配置</button>
+  </div>
+</div>
+
+<!-- ============ 页面一：签约指导 ============ -->
+<div class="wrap" id="page-sign">
+  <div class="layout">
+  <div class="left-col">
+
+  <!-- 工具条 -->
+  <div class="card">
+    <div class="card-b">
+      <div class="toolbar">
+        <div class="fld" style="min-width:210px">
+          <label>测算周期</label>
+          <div class="seg el-radio-group" role="radiogroup" data-role="periodMode">
+            <label class="el-radio-button is-active">
+              <input class="el-radio-button__original-radio" type="radio" name="periodMode" value="year" checked />
+              <span class="el-radio-button__inner">全年</span>
+            </label>
+            <label class="el-radio-button">
+              <input class="el-radio-button__original-radio" type="radio" name="periodMode" value="month" />
+              <span class="el-radio-button__inner">单月</span>
+            </label>
+          </div>
+          <span class="hint">全年为 2026-01 ~ 2026-12</span>
+        </div>
+        <div class="fld">
+          <label>测算月份</label>
+          <select id="monthSel" disabled style="opacity:.55">
+            <option>2026-01</option><option>2026-02</option><option>2026-03</option>
+            <option>2026-04</option><option>2026-05</option><option>2026-06</option>
+            <option>2026-07</option><option>2026-08</option><option>2026-09</option>
+            <option selected>2026-10</option>
+            <option>2026-11（外推）</option><option>2026-12（外推）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 客户选择 -->
+  <div class="card">
+    <div class="card-h">
+      <h3>测算客户</h3>
+      <span class="tag" id="selCount">已选 0 / 8</span>
+      <div class="spacer"></div>
+      <span class="inline-note">一个客户只能属于一个配置组，已配置客户不可重复选择</span>
+    </div>
+    <div class="card-b">
+      <div class="type-chips">
+        <span class="chip on" data-type="">全部<span class="n">8</span></span>
+        <span class="chip" data-type="医院">医院<span class="n">2</span></span>
+        <span class="chip" data-type="充电桩">充电桩<span class="n">2</span></span>
+        <span class="chip" data-type="商业物业">商业物业<span class="n">2</span></span>
+        <span class="chip" data-type="制造业">制造业<span class="n">1</span></span>
+        <span class="chip" data-type="其他">其他<span class="n">0</span></span>
+        <button class="btn sm" style="margin-left:auto" id="selectCompleteBtn">全选完整客户</button>
+        <button class="btn sm" id="clearAllBtn">清空</button>
+      </div>
+
+      <div class="cust-grid" id="custGrid"></div>
+
+      <div class="cust-actions">
+        <span class="sum">已选 <b id="selSummary">0</b> 家</span>
+        <div class="spacer"></div>
+        <button class="btn primary" id="createGroupBtn" disabled>对所选客户进行配置（0）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 配置组 -->
+  <div id="groupsWrap"></div>
+
+  <!-- 配置组卡片模板：每个组一份独立参数 -->
+  <template id="groupTpl">
+  <div class="card group-card">
+    <div class="card-h">
+      <h3 data-role="groupTitle">配置组</h3>
+      <span class="tag amber" data-role="groupStatus">草稿</span>
+      <div class="spacer"></div>
+      <button type="button" class="btn sm" data-role="deleteGroup">删除组</button>
+      <button type="button" class="btn sm primary" data-role="lockGroup">锁定配置</button>
+      <button type="button" class="btn sm" data-role="unlockGroup" style="display:none">解锁修改</button>
+    </div>
+    <div class="card-b">
+      <div class="gmembers">
+        <div class="gmembers-h">
+          <span>组内客户</span>
+          <b data-role="groupCount2">0 家</b>
+          <span class="gmembers-hint">归属本组，统一使用下方套餐参数</span>
+        </div>
+        <div class="gmembers-grid" data-role="groupMembers"></div>
+      </div>
+      <div class="grid3">
+        <!-- 标准平价 -->
+        <div class="cfg-sec cfg-blue">
+          <div class="sub-h"><span class="dot"></span>标准平价</div>
+          <div class="std-row">
+            <div class="fld">
+              <label>套餐类型</label>
+              <div class="seg el-radio-group" role="radiogroup" data-role="stdType">
+                <label class="el-radio-button is-active">
+                  <input class="el-radio-button__original-radio" type="radio" value="month" checked />
+                  <span class="el-radio-button__inner">月度</span>
+                </label>
+                <label class="el-radio-button">
+                  <input class="el-radio-button__original-radio" type="radio" value="year" />
+                  <span class="el-radio-button__inner">年度</span>
+                </label>
+              </div>
+              <span class="hint" data-role="stdNote">月度模式：月基准价 × 曲线比例 × 80% + 日前价 × 20%。</span>
+            </div>
+            <div data-role="stdMonthFields" class="std-month-fields">
+              <div class="fld">
+                <label>月度集中竞争价占比</label>
+                <input type="text" value="80" />
+                <span class="hint">% · 合同固定</span>
+              </div>
+              <div class="fld">
+                <label>现货价格占比</label>
+                <input type="text" value="20" />
+                <span class="hint">% · 合同固定</span>
+              </div>
+            </div>
+            <div data-role="stdYearFields" class="fld" style="display:none;grid-column:span 2">
+              <label>批发电能量结算均价（年度套餐）</label>
+              <input type="text" value="380" />
+              <span class="hint">元/MWh</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 电量与价格调整 -->
+        <div class="cfg-sec cfg-slate">
+          <div class="sub-h"><span class="dot gray"></span>电量与价格调整</div>
+          <div class="row3">
+            <div class="fld">
+              <label>电量整体调整</label>
+              <input type="text" value="100" />
+              <span class="hint">% · 100 = 按实际电量</span>
+            </div>
+            <div class="fld">
+              <label>约定价差</label>
+              <input type="text" value="0" />
+              <span class="hint">元/MWh · −5 ~ 5</span>
+            </div>
+            <div class="fld">
+              <label>批发分摊传导单价</label>
+              <input type="text" value="0" />
+              <span class="hint">元/MWh</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 竞价配置 -->
+        <div class="cfg-sec cfg-teal">
+          <div class="sub-h"><span class="dot teal"></span>竞价配置</div>
+          <div class="rows">
+            <div class="row4">
+              <div class="fld">
+                <label>固定价格占比</label>
+                <input type="text" value="50" data-role="ratioInput" />
+                <span class="hint">45 ~ 55 %</span>
+              </div>
+              <div class="fld">
+                <label>联动现货占比</label>
+                <input type="text" value="20" data-role="ratioInput" />
+                <span class="hint">15 ~ 25 %</span>
+              </div>
+              <div class="fld">
+                <label>联动月度占比</label>
+                <input type="text" value="30" data-role="ratioInput" />
+                <span class="hint">25 ~ 35 %</span>
+              </div>
+              <div class="fld">
+                <label>煤电联动</label>
+              <div class="seg el-radio-group" role="radiogroup" data-role="coalToggle">
+                <label class="el-radio-button is-active">
+                  <input class="el-radio-button__original-radio" type="radio" value="off" checked />
+                  <span class="el-radio-button__inner">关闭</span>
+                </label>
+                <label class="el-radio-button">
+                  <input class="el-radio-button__original-radio" type="radio" value="on" />
+                  <span class="el-radio-button__inner">开启</span>
+                </label>
+              </div>
+              </div>
+            </div>
+            <div class="sum-bar">占比合计 <b data-role="ratioSum">100%</b> · <span data-role="ratioTip">校验通过</span></div>
+
+            <div class="row4">
+              <div class="fld">
+                <label>固定价方式</label>
+              <div class="seg el-radio-group" role="radiogroup" data-role="fixMode">
+                <label class="el-radio-button is-active">
+                  <input class="el-radio-button__original-radio" type="radio" value="monthly" checked />
+                  <span class="el-radio-button__inner">逐月</span>
+                </label>
+                <label class="el-radio-button">
+                  <input class="el-radio-button__original-radio" type="radio" value="batch" />
+                  <span class="el-radio-button__inner">批量价</span>
+                </label>
+              </div>
+              </div>
+              <div data-role="fixMonthlyFields" class="fld">
+                <label>逐月固定价</label>
+                <button type="button" class="btn sm" data-role="editFixedPriceBtn" style="width:100%">编辑 12 个月固定价</button>
+                <span class="hint" data-role="fixMonthlyHint">2026-01 ~ 2026-12 各月可单独设置，当前均为 480 元/MWh</span>
+              </div>
+              <div data-role="fixBatchFields" class="fld" style="display:none">
+                <label>固定价格（批量套用）</label>
+                <input type="text" value="480" />
+                <span class="hint">317 ~ 544 元/MWh</span>
+              </div>
+              <div class="fld">
+                <label>分时曲线模式</label>
+              <div class="seg el-radio-group" role="radiogroup" data-role="curveMode">
+                <label class="el-radio-button is-active">
+                  <input class="el-radio-button__original-radio" type="radio" value="std" checked />
+                  <span class="el-radio-button__inner">标准</span>
+                </label>
+                <label class="el-radio-button">
+                  <input class="el-radio-button__original-radio" type="radio" value="custom" />
+                  <span class="el-radio-button__inner">自定义</span>
+                </label>
+              </div>
+              </div>
+              <div data-role="customCurveFields" class="fld" style="display:none">
+                <label>自定义 24 点</label>
+                <button type="button" class="btn sm" data-role="curveBtn" data-curve="自定义曲线" style="width:100%">编辑自定义 24 点曲线</button>
+                <span class="hint" data-role="curveBadge"></span>
+              </div>
+            </div>
+
+            <div data-role="coalFields" style="display:none">
+              <div class="row3">
+                <div class="fld">
+                  <label>签约月 CECI 指数</label>
+                  <input type="text" value="1000" />
+                  <span class="hint">点</span>
+                </div>
+                <div class="fld">
+                  <label>结算月 CECI 指数</label>
+                  <input type="text" value="950" />
+                  <span class="hint">点</span>
+                </div>
+                <div class="fld">
+                  <label>煤电联动浮动单价</label>
+                  <input type="text" value="20" />
+                  <span class="hint">元/MWh，0 ~ 50</span>
+                </div>
+              </div>
+              <div class="inline-note" data-role="coalNote">煤电调整额 = trunc((结算月 − 签约月) / 100) × 浮动单价</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 峰谷 -->
+        <div class="pv-col cfg-sec cfg-violet">
+          <div class="sub-h"><span class="dot violet"></span>过渡性峰谷调节</div>
+          <div class="pv-row">
+            <div class="fld">
+              <label>调节机制</label>
+              <div class="seg el-radio-group" role="radiogroup" data-role="pvToggle">
+                <label class="el-radio-button is-active">
+                  <input class="el-radio-button__original-radio" type="radio" value="on" checked />
+                  <span class="el-radio-button__inner">启用</span>
+                </label>
+                <label class="el-radio-button">
+                  <input class="el-radio-button__original-radio" type="radio" value="off" />
+                  <span class="el-radio-button__inner">关闭</span>
+                </label>
+              </div>
+            </div>
+            <div data-role="pvFields" class="pv-fields">
+              <div class="fld">
+                <label>计量点类型</label>
+                <div class="seg el-radio-group" role="radiogroup" data-role="pvType">
+                  <label class="el-radio-button is-active">
+                    <input class="el-radio-button__original-radio" type="radio" value="peakvalley" checked />
+                    <span class="el-radio-button__inner">峰谷分时</span>
+                  </label>
+                  <label class="el-radio-button">
+                    <input class="el-radio-button__original-radio" type="radio" value="flat" />
+                    <span class="el-radio-button__inner">非峰谷</span>
+                  </label>
+                </div>
+              </div>
+              <div class="fld" data-role="pvRegionField">
+                <label>地区（目标峰 : 平 : 谷比价）</label>
+                <select data-role="pvRegion">
+                  <option>广东 1.7 : 1 : 0.38</option>
+                  <option>深圳 1.53 : 1 : 0.32</option>
+                  <option>深圳低压 1.3553 : 1 : 0.2894</option>
+                  <option>冰蓄冷 1.65 : 1 : 0.25</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="pv-notes">
+            <div class="inline-note" data-role="pvNote">峰 10-12 / 14-19 点，谷 0-8 点，其余平段；净额独立叠加，不计入套餐上限。</div>
+            <div class="inline-note" data-role="pvKpis">加价 / 返还 / 净调节见右侧结果区。</div>
+          </div>
+        </div>
+
+        <!-- 成本侧参数 -->
+        <div class="cfg-sec cfg-amber">
+          <div class="sub-h"><span class="dot amber"></span>成本侧参数</div>
+          <div class="row3">
+            <div class="fld"><label>年度合约覆盖率</label><input type="text" value="60" /><span class="hint">%</span></div>
+            <div class="fld"><label>月度合约覆盖率</label><input type="text" value="20" /><span class="hint">%</span></div>
+            <div class="fld"><label>年度双边占比</label><input type="text" value="40" /><span class="hint">% · 集中自动 60%</span></div>
+            <div class="fld"><label>双边价</label><input type="text" value="411" /><span class="hint">元/MWh</span></div>
+            <div class="fld"><label>集中价</label><input type="text" value="436" /><span class="hint">元/MWh</span></div>
+            <div class="fld"><label>双边分解曲线</label><select><option>统调（默认）</option><option>剩余贴近</option></select></div>
+          </div>
+          <div class="inline-note" style="margin-top:10px">覆盖率合计 80%，未超过 100%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </template>
+
+  </div><!-- /left-col -->
+
+  <div class="right-col">
+  <!-- 结果区 -->
+  <div class="card">
+    <div class="notice scope" id="scopeBanner" style="margin:14px 18px 0"></div>
+    <div class="tabs">
+      <button class="on" data-result="retail">零售测算结果</button>
+      <button data-result="cost">成本测算结果</button>
+      <button data-result="margin">毛利测算结果</button>
+    </div>
+
+    <div class="mini-stats">
+      <div><span class="k">客户</span><b>8</b><i>家</i></div>
+      <div><span class="k">全年用电量</span><b>78,625</b><i>MWh</i></div>
+      <div><span class="k">纳入月数</span><b>12</b><i>个月</i></div>
+      <div><span class="k">年度标平综合价</span><b>459.0</b><i>元/MWh</i></div>
+    </div>
+
+    <div class="notice amber" id="periodBanner" style="display:none;margin:14px 18px 0">
+      单月模式：零售与成本明细仅展示所选月份；毛利仍按年度口径测算。
+    </div>
+
+    <!-- 零售 -->
+    <div id="res-retail">
+      <div class="hero">
+        <div class="kpi main"><div class="t" id="tRetailFee">全年零售电费</div><div class="v" id="vRetailFee">3610.84<small>万元</small></div></div>
+        <div class="kpi"><div class="t" id="tRetailPrice">零售综合电价</div><div class="v" id="vRetailPrice">459.2<small>元/MWh</small></div></div>
+        <div class="kpi good"><div class="t" id="tStdFee">标准平价电费</div><div class="v" id="vStdFee">3609.25<small>万元</small></div></div>
+        <div class="kpi"><div class="t" id="tBidFee">竞价配置电费</div><div class="v" id="vBidFee">3600.35<small>万元</small></div></div>
+      </div>
+
+      <div class="sum-cards">
+        <div class="sum-card">
+          <div class="sc-h"><span class="dot"></span>标准平价</div>
+          <div class="sc-row"><span>综合电价</span><b>459.0</b><i>元/MWh</i></div>
+          <div class="sc-row"><span>全年零售收入</span><b>3,609.25</b><i>万元</i></div>
+          <div class="sc-row"><span>折合</span><b>0.4590</b><i>元/kWh</i></div>
+        </div>
+        <div class="sum-card">
+          <div class="sc-h"><span class="dot teal"></span>竞价（封顶后）</div>
+          <div class="sc-row"><span>综合电价</span><b>457.9</b><i>元/MWh</i></div>
+          <div class="sc-row"><span>全年零售收入</span><b>3,600.35</b><i>万元</i></div>
+          <div class="sc-row"><span>封顶返还</span><b>13.50</b><i>万元</i></div>
+        </div>
+      </div>
+
+      <div class="pv-strip">
+        <div class="pv-item"><span>高峰加价</span><b>12.84</b><i>万元</i></div>
+        <div class="pv-item"><span>低谷返还</span><b class="neg">−5.31</b><i>万元</i></div>
+        <div class="pv-item hi"><span>净调节（+为增收）</span><b>18.15</b><i>万元</i></div>
+        <div class="pv-item"><span>折合单价</span><b>2.31</b><i>元/MWh</i></div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>月份</th><th>电量 (MWh)</th><th>标准平价价</th><th>竞价价（封顶后）</th><th>单位返还</th><th>标准电费 (万元)</th><th>竞价电费 (万元)</th><th>取用</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>2026-01</td><td>6,214.3</td><td>462.1</td><td>449.8</td><td>3.2</td><td>287.16</td><td>286.12</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-02</td><td>5,038.6</td><td>455.7</td><td>445.2</td><td>1.8</td><td>229.60</td><td>228.43</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-03</td><td>6,402.1</td><td>448.3</td><td>446.9</td><td>0.0</td><td>287.05</td><td>286.58</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-04</td><td>6,118.7</td><td>441.2</td><td>443.8</td><td>0.0</td><td>269.96</td><td>271.55</td><td class="num-blue">竞价</td></tr>
+            <tr><td>2026-05</td><td>6,530.4</td><td>450.6</td><td>445.1</td><td>0.6</td><td>294.26</td><td>293.12</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-06</td><td>7,102.8</td><td>468.2</td><td>461.3</td><td>2.4</td><td>332.55</td><td>331.62</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-07</td><td>8,246.5</td><td>475.9</td><td>467.4</td><td>3.8</td><td>392.42</td><td>391.08</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-08</td><td>8,410.2</td><td>478.3</td><td>469.8</td><td>4.1</td><td>402.18</td><td>400.91</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-09</td><td>7,026.9</td><td>462.4</td><td>456.2</td><td>1.9</td><td>324.90</td><td>324.05</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-10</td><td>6,548.3</td><td>452.8</td><td>448.6</td><td>0.9</td><td>296.53</td><td>295.65</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-11 <span class="badge-extrap">外推</span></td><td>6,102.4</td><td>449.5</td><td>444.9</td><td>0.0</td><td>274.34</td><td>273.42</td><td class="num-pos">标准平价</td></tr>
+            <tr><td>2026-12 <span class="badge-extrap">外推</span></td><td>4,883.8</td><td>447.1</td><td>442.6</td><td>0.0</td><td>218.30</td><td>217.82</td><td class="num-pos">标准平价</td></tr>
+            <tr class="total"><td>合计</td><td>78,625.0</td><td>459.0</td><td>457.9</td><td>—</td><td>3,609.25</td><td>3,600.35</td><td class="num-blue">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 成本 -->
+    <div id="res-cost" style="display:none">
+      <div class="hero">
+        <div class="kpi main"><div class="t" id="tCostFee">全年购电成本</div><div class="v" id="vCostFee">3325.68<small>万元</small></div></div>
+        <div class="kpi"><div class="t" id="tCostPrice">综合购电单价</div><div class="v" id="vCostPrice">423.0<small>元/MWh</small></div></div>
+        <div class="kpi" id="cKpi3"><div class="t">年度合约量</div><div class="v">47,175.0<small>MWh</small></div></div>
+        <div class="kpi" id="cKpi4"><div class="t">月度集中量</div><div class="v">15,725.0<small>MWh</small></div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>月份</th><th>当月用电</th><th>分月权重</th><th>双边量</th><th>年集中量</th><th>月集中量</th><th>现货偏差</th><th>成本 (万元)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>2026-01</td><td>6,214.3</td><td>6.9%</td><td>1,028.2</td><td>1,542.3</td><td>1,242.9</td><td>2,401.0</td><td>263.84</td></tr>
+            <tr><td>2026-02</td><td>5,038.6</td><td>5.9%</td><td>879.1</td><td>1,318.7</td><td>1,007.7</td><td>1,832.9</td><td>211.09</td></tr>
+            <tr><td>2026-03</td><td>6,402.1</td><td>7.0%</td><td>1,043.0</td><td>1,564.5</td><td>1,280.4</td><td>2,514.2</td><td>268.49</td></tr>
+            <tr><td>2026-04</td><td>6,118.7</td><td>7.2%</td><td>1,072.8</td><td>1,609.2</td><td>1,223.7</td><td>2,213.0</td><td>255.56</td></tr>
+            <tr><td>2026-05</td><td>6,530.4</td><td>8.2%</td><td>1,221.8</td><td>1,832.7</td><td>1,306.1</td><td>2,169.8</td><td>272.76</td></tr>
+            <tr><td>2026-06</td><td>7,102.8</td><td>9.1%</td><td>1,355.6</td><td>2,033.4</td><td>1,420.6</td><td>2,293.2</td><td>301.42</td></tr>
+            <tr><td>2026-07</td><td>8,246.5</td><td>10.4%</td><td>1,549.4</td><td>2,324.1</td><td>1,649.3</td><td>2,723.7</td><td>357.55</td></tr>
+            <tr><td>2026-08</td><td>8,410.2</td><td>10.6%</td><td>1,579.2</td><td>2,368.7</td><td>1,682.0</td><td>2,780.3</td><td>364.28</td></tr>
+            <tr><td>2026-09</td><td>7,026.9</td><td>9.3%</td><td>1,385.6</td><td>2,078.4</td><td>1,405.4</td><td>2,157.5</td><td>298.27</td></tr>
+            <tr><td>2026-10</td><td>6,548.3</td><td>8.6%</td><td>1,281.2</td><td>1,921.8</td><td>1,309.7</td><td>1,935.6</td><td>278.41</td></tr>
+            <tr><td>2026-11 <span class="badge-extrap">外推</span></td><td>6,102.4</td><td>8.0%</td><td>1,191.8</td><td>1,787.7</td><td>1,220.5</td><td>1,802.4</td><td>258.16</td></tr>
+            <tr><td>2026-12 <span class="badge-extrap">外推</span></td><td>4,883.8</td><td>8.8%</td><td>1,311.0</td><td>1,966.5</td><td>976.8</td><td>1,629.5</td><td>211.35</td></tr>
+            <tr class="total"><td>合计</td><td>78,625.0</td><td>100%</td><td>13,899.7</td><td>20,849.5</td><td>15,725.0</td><td>27,043.1</td><td>3,325.68</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 毛利 -->
+    <div id="res-margin" style="display:none">
+      <div class="hero">
+        <div class="kpi main"><div class="t">全年毛利</div><div class="v">285.16<small>万元</small></div></div>
+        <div class="kpi good"><div class="t">毛利率</div><div class="v">7.90<small>%</small></div></div>
+        <div class="kpi"><div class="t">单位毛利</div><div class="v">36.3<small>元/MWh</small></div></div>
+        <div class="kpi"><div class="t">零售收入</div><div class="v">3610.84<small>万元</small></div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>客户</th><th>电量 (MWh)</th><th>零售收入 (万元)</th><th>购电成本 (万元)</th><th>毛利 (万元)</th><th>毛利率</th><th>签约方式</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>珠海派诺 CF49</td><td>18,420.6</td><td>842.16</td><td>778.42</td><td class="num-pos">63.74</td><td>7.57%</td><td>自动择优 → 竞价</td></tr>
+            <tr><td>金湾人民医院</td><td>5,216.8</td><td>238.44</td><td>221.08</td><td class="num-pos">17.36</td><td>7.28%</td><td>标准平价</td></tr>
+            <tr><td>横琴充电站 A</td><td>4,102.3</td><td>185.63</td><td>174.21</td><td class="num-pos">11.42</td><td>6.15%</td><td>竞价</td></tr>
+            <tr><td>华发商都物业</td><td>8,946.1</td><td>408.72</td><td>379.55</td><td class="num-pos">29.17</td><td>7.14%</td><td>自动择优 → 竞价</td></tr>
+            <tr><td>格力电器厂区</td><td>11,238.4</td><td>511.28</td><td>476.90</td><td class="num-pos">34.38</td><td>6.72%</td><td>自动择优 → 标准平价</td></tr>
+            <tr><td>其余 17 家客户</td><td>30,700.8</td><td>1424.61</td><td>1295.52</td><td class="num-pos">129.09</td><td>9.06%</td><td>—</td></tr>
+            <tr class="total"><td>合计</td><td>78,625.0</td><td>3610.84</td><td>3325.68</td><td class="num-pos">285.16</td><td>7.90%</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>客户实际用电曲线</span>
+        <span><i style="background:#0f766e"></i>合约分解曲线</span>
+        <span><i style="background:#e0a33c"></i>日前现货价（右轴）</span>
+      </div>
+      <div class="chart-box">
+        <svg viewBox="0 0 960 260" width="100%" height="260" role="img" aria-label="客户用电与合约分解曲线对比">
+          <defs>
+            <linearGradient id="gLoad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2563eb" stop-opacity=".20"/>
+              <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g stroke="#eef2f8" stroke-width="1">
+            <line x1="48" y1="30" x2="940" y2="30"/><line x1="48" y1="76" x2="940" y2="76"/>
+            <line x1="48" y1="122" x2="940" y2="122"/><line x1="48" y1="168" x2="940" y2="168"/>
+            <line x1="48" y1="214" x2="940" y2="214"/>
+          </g>
+          <g font-size="10" fill="#94a3b8">
+            <text x="10" y="34">1.6</text><text x="10" y="80">1.2</text>
+            <text x="10" y="126">0.8</text><text x="10" y="172">0.4</text><text x="10" y="218">0</text>
+            <text x="60" y="240">00</text><text x="140" y="240">03</text><text x="220" y="240">06</text>
+            <text x="300" y="240">09</text><text x="380" y="240">12</text><text x="460" y="240">15</text>
+            <text x="540" y="240">18</text><text x="620" y="240">21</text><text x="700" y="240">24</text>
+          </g>
+          <path d="M48,178 L85,182 L120,186 L155,180 L190,168 L225,158 L260,150 L295,142 L330,120 L365,100 L400,84 L435,78 L470,88 L505,104 L540,126 L575,142 L610,132 L645,112 L680,98 L715,92 L750,104 L785,124 L820,148 L855,166 L890,174 L925,178 L925,214 L48,214 Z" fill="url(#gLoad)"/>
+          <path d="M48,178 L85,182 L120,186 L155,180 L190,168 L225,158 L260,150 L295,142 L330,120 L365,100 L400,84 L435,78 L470,88 L505,104 L540,126 L575,142 L610,132 L645,112 L680,98 L715,92 L750,104 L785,124 L820,148 L855,166 L890,174 L925,178" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M48,186 L85,188 L120,190 L155,186 L190,176 L225,166 L260,158 L295,150 L330,130 L365,112 L400,96 L435,90 L470,98 L505,114 L540,134 L575,148 L610,140 L645,122 L680,108 L715,102 L750,112 L785,132 L820,154 L855,170 L890,178 L925,186" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+          <path d="M48,120 L85,132 L120,146 L155,138 L190,112 L225,96 L260,88 L295,92 L330,74 L365,60 L400,52 L435,58 L470,76 L505,96 L540,116 L575,128 L610,112 L645,88 L680,70 L715,62 L750,78 L785,102 L820,124 L855,136 L890,128 L925,120" fill="none" stroke="#e0a33c" stroke-width="1.8" opacity=".9"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  </div><!-- /right-col -->
+  </div><!-- /layout -->
+</div>
+
+<!-- ============ 页面二：参数配置 ============ -->
+<div class="wrap" id="page-config" style="display:none">
+  <div class="page-head">
+    <div>
+      <h1>参数配置</h1>
+      <p>同步日前电价原始数据，维护月度市场参数（只保存人工配置，月均价等派生值实时计算）</p>
+    </div>
+    <div class="spacer"></div>
+    <span class="badge-extrap">基准年 2026</span>
+  </div>
+
+  <!-- 日前电价同步 -->
+  <div class="card">
+    <div class="card-h">
+      <h3>日前电价同步</h3>
+      <span class="tag teal">原始数据</span>
+      <div class="spacer"></div>
+      <span class="inline-note">已存在日期自动跳过 · 只补缺失</span>
+    </div>
+    <div class="card-b">
+      <div class="hero" style="padding:0 0 16px">
+        <div class="kpi main"><div class="t">已同步至</div><div class="v">2026-10-31</div></div>
+        <div class="kpi"><div class="t">已存天数 / 应存</div><div class="v">304<small>/ 365 天</small></div></div>
+        <div class="kpi good"><div class="t">1~10 月覆盖</div><div class="v">100<small>%</small></div></div>
+        <div class="kpi"><div class="t">11~12 月</div><div class="v" style="color:var(--amber)">61<small>天可外推</small></div></div>
+      </div>
+      <div class="toolbar">
+        <div class="fld"><label>开始日期</label><input type="text" value="2026-11-01" /></div>
+        <div class="fld"><label>结束日期</label><input type="text" value="2026-11-24" /></div>
+        <div class="fld" style="min-width:150px"><label>数据源</label><select><option>第三方 · 日前（dataType=2）</option></select></div>
+        <button class="btn primary" id="pullBtn">拉取缺失日期</button>
+        <button class="btn">刷新状态</button>
+        <div class="spacer" style="flex:1"></div>
+        <span class="inline-note">上次拉取：2026-11-24 09:12，新增 0 天、跳过 24 天、失败 0 天</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 按月覆盖 -->
+  <div class="card">
+    <div class="card-h"><h3>按月覆盖情况</h3><div class="spacer"></div><span class="inline-note">1~10 月缺失将阻断测算；11~12 月允许按 10 月形态外推</span></div>
+    <div class="card-b" style="padding-top:12px">
+      <table class="cov-tbl">
+        <thead>
+          <tr><th>月份</th><th>状态</th><th>应有天数</th><th>已存天数</th><th>缺失日期</th><th>处理方式</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2026-01</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>31</td><td>31</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-02</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>28</td><td>28</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-03</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>31</td><td>31</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-04</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>30</td><td>30</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-05</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>31</td><td>31</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-06</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>30</td><td>30</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-07</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>31</td><td>31</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-08</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>31</td><td>31</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-09</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>30</td><td>30</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-10</td><td style="text-align:left"><span class="status-dot ok"></span>完整</td><td>31</td><td>31</td><td style="text-align:left">—</td><td style="text-align:left">—</td></tr>
+          <tr><td>2026-11</td><td style="text-align:left"><span class="status-dot ext"></span>缺失可外推</td><td>30</td><td>0</td><td style="text-align:left"><span class="miss-list">2026-11-01 ~ 2026-11-30（30 天）</span></td><td style="text-align:left">按 10 月形态外推</td></tr>
+          <tr><td>2026-12</td><td style="text-align:left"><span class="status-dot ext"></span>缺失可外推</td><td>31</td><td>0</td><td style="text-align:left"><span class="miss-list">2026-12-01 ~ 2026-12-31（31 天）</span></td><td style="text-align:left">按 10 月形态外推</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 月度参数 -->
+  <div class="card">
+    <div class="card-h">
+      <h3>月度市场参数</h3>
+      <span class="tag">人工配置</span>
+      <div class="spacer"></div>
+      <span class="inline-note">月均价、覆盖天数由日前电价实时计算，不可编辑</span>
+    </div>
+    <div class="card-b" style="padding-top:12px">
+      <table id="monthlyParamTable">
+        <thead>
+          <tr><th>月份</th><th>月度基准价</th><th>结算均价</th><th>年分月权重</th><th>实际日均价（只读）</th><th>已存天数</th><th>典型曲线</th><th>状态</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2026-01</td><td><input type="text" value="431.20" style="width:96px;text-align:right"/></td><td><input type="text" value="420.50" style="width:96px;text-align:right"/></td><td><input type="text" value="6.90" style="width:72px;text-align:right"/></td><td>428.77</td><td>31 / 31</td><td><span class="mini-link hoverable" data-curve="2026-01">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr><td>2026-02</td><td><input type="text" value="428.60" style="width:96px;text-align:right"/></td><td><input type="text" value="418.30" style="width:96px;text-align:right"/></td><td><input type="text" value="5.90" style="width:72px;text-align:right"/></td><td>425.14</td><td>28 / 28</td><td><span class="mini-link hoverable" data-curve="2026-02">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr><td>2026-03</td><td><input type="text" value="426.10" style="width:96px;text-align:right"/></td><td><input type="text" value="416.80" style="width:96px;text-align:right"/></td><td><input type="text" value="7.00" style="width:72px;text-align:right"/></td><td>423.08</td><td>31 / 31</td><td><span class="mini-link hoverable" data-curve="2026-03">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr><td>2026-04</td><td><input type="text" value="422.40" style="width:96px;text-align:right"/></td><td><input type="text" value="413.20" style="width:96px;text-align:right"/></td><td><input type="text" value="7.20" style="width:72px;text-align:right"/></td><td>419.66</td><td>30 / 30</td><td><span class="mini-link hoverable" data-curve="2026-04">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr><td>2026-05</td><td><input type="text" value="433.50" style="width:96px;text-align:right"/></td><td><input type="text" value="424.10" style="width:96px;text-align:right"/></td><td><input type="text" value="8.20" style="width:72px;text-align:right"/></td><td>431.92</td><td>31 / 31</td><td><span class="mini-link hoverable" data-curve="2026-05">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr><td>2026-06</td><td><input type="text" value="446.80" style="width:96px;text-align:right"/></td><td><input type="text" value="437.50" style="width:96px;text-align:right"/></td><td><input type="text" value="9.10" style="width:72px;text-align:right"/></td><td>444.31</td><td>30 / 30</td><td><span class="mini-link hoverable" data-curve="2026-06">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr><td>2026-07</td><td><input type="text" value="458.20" style="width:96px;text-align:right"/></td><td><input type="text" value="449.60" style="width:96px;text-align:right"/></td><td><input type="text" value="10.40" style="width:72px;text-align:right"/></td><td>455.73</td><td>31 / 31</td><td><span class="mini-link hoverable" data-curve="2026-07">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr><td>2026-08</td><td><input type="text" value="461.40" style="width:96px;text-align:right"/></td><td><input type="text" value="452.30" style="width:96px;text-align:right"/></td><td><input type="text" value="10.60" style="width:72px;text-align:right"/></td><td>458.96</td><td>31 / 31</td><td><span class="mini-link hoverable" data-curve="2026-08">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr><td>2026-09</td><td><input type="text" value="447.30" style="width:96px;text-align:right"/></td><td><input type="text" value="438.20" style="width:96px;text-align:right"/></td><td><input type="text" value="9.30" style="width:72px;text-align:right"/></td><td>444.81</td><td>30 / 30</td><td><span class="mini-link hoverable" data-curve="2026-09">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr><td>2026-10</td><td><input type="text" value="439.60" style="width:96px;text-align:right"/></td><td><input type="text" value="430.80" style="width:96px;text-align:right"/></td><td><input type="text" value="8.60" style="width:72px;text-align:right"/></td><td>436.77</td><td>31 / 31</td><td><span class="mini-link hoverable" data-curve="2026-10">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ok"></span>完整</td></tr>
+          <tr style="background:#fffaf1"><td>2026-11 <span class="badge-extrap">外推</span></td><td><input type="text" value="441.80" style="width:96px;text-align:right"/></td><td><input type="text" value="432.10" style="width:96px;text-align:right"/></td><td><input type="text" value="8.00" style="width:72px;text-align:right"/></td><td>—</td><td>0 / 30</td><td><span class="mini-link hoverable" data-curve="2026-11">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ext"></span>外推</td></tr>
+          <tr style="background:#fffaf1"><td>2026-12 <span class="badge-extrap">外推</span></td><td><input type="text" value="443.20" style="width:96px;text-align:right"/></td><td><input type="text" value="433.40" style="width:96px;text-align:right"/></td><td><input type="text" value="8.80" style="width:72px;text-align:right"/></td><td>—</td><td>0 / 31</td><td><span class="mini-link hoverable" data-curve="2026-12">编辑 24 点</span></td><td style="text-align:left"><span class="status-dot ext"></span>外推</td></tr>
+          <tr class="total"><td>合计</td><td>—</td><td>—</td><td id="weightSum">100.00%</td><td>—</td><td>304 / 365</td><td>—</td><td style="text-align:left">—</td></tr>
+        </tbody>
+      </table>
+      <div class="inline-note" style="margin-top:12px">权重合计 100.00%，校验通过。修改任一配置后点击底部「保存配置」；仅提交月度基准价、结算均价、年分月权重、典型曲线四个字段。</div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;gap:10px">
+    <button class="btn">取消修改</button>
+    <button class="btn primary" id="saveConfigBtn">保存配置</button>
+  </div>
+</div>
+
+<!-- 24 点曲线编辑弹窗 -->
+<div class="modal-mask" id="curveModal">
+  <div class="modal">
+    <div class="modal-h">
+      <h3>编辑月度典型曲线 <span id="curveMonthLabel" style="color:var(--muted);font-weight:500">2026-10</span></h3>
+      <div class="spacer"></div>
+      <button class="x" data-close>×</button>
+    </div>
+    <div class="modal-b">
+      <div class="inline-note">24 点标幺系数，均值 1、合计 24；分解电量 = 该时段总量 ÷ 24 × 系数。</div>
+      <div class="chart-box" style="padding:12px 0 0">
+        <svg viewBox="0 0 640 180" width="100%" height="180">
+          <g stroke="#eef2f8"><line x1="20" y1="20" x2="620" y2="20"/><line x1="20" y1="60" x2="620" y2="60"/><line x1="20" y1="100" x2="620" y2="100"/><line x1="20" y1="140" x2="620" y2="140"/></g>
+          <path d="M20,118 L45,122 L70,126 L95,124 L120,116 L145,108 L170,100 L195,94 L220,82 L245,74 L270,66 L295,62 L320,68 L345,78 L370,92 L395,104 L420,98 L445,86 L470,76 L495,70 L520,78 L545,92 L570,106 L595,114 L620,118"
+                fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+          <g font-size="9" fill="#94a3b8">
+            <text x="16" y="158">00</text><text x="96" y="158">04</text><text x="176" y="158">08</text>
+            <text x="256" y="158">12</text><text x="336" y="158">16</text><text x="416" y="158">20</text>
+            <text x="576" y="158">24</text>
+          </g>
+        </svg>
+      </div>
+      <div class="curve-points">
+        <div class="fld"><label>00</label><input type="text" value="0.92"/></div>
+        <div class="fld"><label>01</label><input type="text" value="0.89"/></div>
+        <div class="fld"><label>02</label><input type="text" value="0.87"/></div>
+        <div class="fld"><label>03</label><input type="text" value="0.88"/></div>
+        <div class="fld"><label>04</label><input type="text" value="0.93"/></div>
+        <div class="fld"><label>05</label><input type="text" value="0.98"/></div>
+        <div class="fld"><label>06</label><input type="text" value="1.03"/></div>
+        <div class="fld"><label>07</label><input type="text" value="1.06"/></div>
+        <div class="fld"><label>08</label><input type="text" value="1.14"/></div>
+        <div class="fld"><label>09</label><input type="text" value="1.19"/></div>
+        <div class="fld"><label>10</label><input type="text" value="1.24"/></div>
+        <div class="fld"><label>11</label><input type="text" value="1.27"/></div>
+        <div class="fld"><label>12</label><input type="text" value="1.23"/></div>
+        <div class="fld"><label>13</label><input type="text" value="1.17"/></div>
+        <div class="fld"><label>14</label><input type="text" value="1.09"/></div>
+        <div class="fld"><label>15</label><input type="text" value="1.02"/></div>
+        <div class="fld"><label>16</label><input type="text" value="1.06"/></div>
+        <div class="fld"><label>17</label><input type="text" value="1.13"/></div>
+        <div class="fld"><label>18</label><input type="text" value="1.19"/></div>
+        <div class="fld"><label>19</label><input type="text" value="1.23"/></div>
+        <div class="fld"><label>20</label><input type="text" value="1.18"/></div>
+        <div class="fld"><label>21</label><input type="text" value="1.08"/></div>
+        <div class="fld"><label>22</label><input type="text" value="0.99"/></div>
+        <div class="fld"><label>23</label><input type="text" value="0.95"/></div>
+      </div>
+      <div class="sum-bar" style="margin-top:12px">合计 <b id="curveSum">24.00</b> · 均值 1.00 · <span class="inline-note">允许在基准 ±0.1 内调整</span></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" data-close>取消</button>
+      <button class="btn primary" data-close id="curveConfirm">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- 12 个月固定价弹窗 -->
+<div class="modal-mask" id="fixedPriceModal">
+  <div class="modal" style="width:min(660px,100%)">
+    <div class="modal-h">
+      <h3>编辑 12 个月固定价</h3>
+      <div class="spacer"></div>
+      <button class="x" data-close-price>×</button>
+    </div>
+    <div class="modal-b">
+      <div class="inline-note">固定价范围 317 ~ 544 元/MWh；仅「逐月」方式生效，批量套用方式使用单独输入框。</div>
+      <div class="price-grid">
+        <div class="fld"><label>2026-01</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-02</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-03</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-04</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-05</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-06</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-07</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-08</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-09</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-10</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-11（外推）</label><input type="text" value="480" /></div>
+        <div class="fld"><label>2026-12（外推）</label><input type="text" value="480" /></div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" data-close-price>取消</button>
+      <button class="btn primary" data-close-price id="fixedPriceConfirm">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="releaseModal">
+  <div class="modal" style="width:min(420px,100%)">
+    <div class="modal-h">
+      <h3>释放客户</h3>
+      <div class="spacer"></div>
+      <button class="x" data-close-release>×</button>
+    </div>
+    <div class="modal-b">
+      <p class="confirm-text">确定将 <b id="releaseName"></b> 从「<span id="releaseGroupName"></span>」释放回配置池？<br/>释放后该客户恢复为未配置状态，不再参与本组测算。</p>
+    </div>
+    <div class="modal-f">
+      <button class="btn" data-close-release>取消</button>
+      <button class="btn danger" id="releaseConfirmBtn">确认释放</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 页面切换
+  var segBtns = document.querySelectorAll('.nav-tabs button');
+  segBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      segBtns.forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      var p = b.getAttribute('data-page');
+      document.getElementById('page-sign').style.display = (p === 'sign') ? '' : 'none';
+      document.getElementById('page-config').style.display = (p === 'config') ? '' : 'none';
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  // 结果页签
+  var tabBtns = document.querySelectorAll('.tabs button');
+  tabBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      tabBtns.forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      ['retail','cost','margin'].forEach(function(k){
+        document.getElementById('res-' + k).style.display = (k === b.getAttribute('data-result')) ? '' : 'none';
+      });
+    });
+  });
+
+  // ================= 数据模型 =================
+  var customers = [
+    {name:'珠海派诺科技股份有限公司', short:'珠海派诺', code:'CF49', type:'商业物业', q:'18,420.6', state:'ok', stateText:'1~10 月完整'},
+    {name:'金湾人民医院', short:'金湾人民医院', code:'CF51', type:'医院', q:'5,216.8', state:'ok', stateText:'1~10 月完整'},
+    {name:'横琴充电站 A 站', short:'横琴充电站 A 站', code:'CF58', type:'充电桩', q:'4,102.3', state:'ok', stateText:'1~10 月完整'},
+    {name:'华发商都物业管理处', short:'华发商都', code:'CF62', type:'商业物业', q:'8,946.1', state:'ok', stateText:'1~10 月完整'},
+    {name:'格力电器金湾厂区', short:'格力电器', code:'CF67', type:'制造业', q:'11,238.4', state:'ok', stateText:'1~10 月完整'},
+    {name:'斗门妇幼保健院', short:'斗门妇幼保健院', code:'CF71', type:'医院', q:'2,884.5', state:'ok', stateText:'1~10 月完整'},
+    {name:'高栏港充电场站', short:'高栏港充电场站', code:'CF74', type:'充电桩', q:'3,517.9', state:'miss', stateText:'缺 3 天'},
+    {name:'唐家湾商业中心', short:'唐家湾商业中心', code:'CF76', type:'商业物业', q:'6,208.7', state:'ext', stateText:'11~12 月外推'}
+  ];
+  var groups = [{id:1, status:'draft', members:[0,1,2]}];
+  var groupSeq = 1;
+  var selected = [];
+  var activeType = '';
+  var groupCurve = {};
+  var groupFixPrices = {};
+  var activeGid = null;
+  var grid = document.getElementById('custGrid');
+  var groupsWrap = document.getElementById('groupsWrap');
+  var groupTpl = document.getElementById('groupTpl');
+
+  function findGroup(gid){
+    for(var i=0;i<groups.length;i++){ if(groups[i].id === gid) return groups[i]; }
+    return null;
+  }
+  function groupEl(gid){
+    return groupsWrap.querySelector('.group-card[data-gid="' + gid + '"]');
+  }
+  function groupOf(index){
+    for(var i=0;i<groups.length;i++){
+      if(groups[i].members.indexOf(index) >= 0) return groups[i];
+    }
+    return null;
+  }
+  // ================= 配置组配色（按组在数组中的位置循环） =================
+  var GROUP_COLORS = [
+    {c:'#2563eb', l:'#eff4ff'},
+    {c:'#7c3aed', l:'#f7f2ff'},
+    {c:'#0d9488', l:'#ecfbf7'},
+    {c:'#ea580c', l:'#fff5ec'},
+    {c:'#db2777', l:'#fdf0f7'},
+    {c:'#0891b2', l:'#eefaff'}
+  ];
+  function groupColor(gid){
+    var idx = 0;
+    for(var i=0;i<groups.length;i++){ if(groups[i].id === gid){ idx = i; break; } }
+    return GROUP_COLORS[idx % GROUP_COLORS.length];
+  }
+  function applyGroupColors(){
+    groups.forEach(function(g){
+      var c = groupColor(g.id);
+      var root = groupEl(g.id);
+      if(root){
+        root.style.setProperty('--gc', c.c);
+        root.style.setProperty('--gcl', c.l);
+      }
+    });
+  }
+  // 组内成员 chip 列表（草稿组带释放 ×）
+  function syncGroupHeader(root, g){
+    var box = root.querySelector('[data-role="groupMembers"]');
+    box.innerHTML = '';
+    var counts = root.querySelectorAll('[data-role="groupCount2"]');
+    counts.forEach(function(el){
+      el.textContent = g.members.length + (el.className.indexOf('group-count') >= 0 ? ' 家客户' : ' 家');
+    });
+    if(!g.members.length){
+      var empty = document.createElement('span');
+      empty.className = 'gm-empty';
+      empty.textContent = '暂无成员，请从配置池分配';
+      box.appendChild(empty);
+    }else{
+      g.members.forEach(function(idx){
+        var c = customers[idx];
+        var card = document.createElement('div');
+        card.className = 'gm-card';
+        var n = document.createElement('div'); n.className = 'gm-n'; n.textContent = c.short;
+        var m = document.createElement('div'); m.className = 'gm-m'; m.textContent = c.code + ' · ' + c.type;
+        var q = document.createElement('div'); q.className = 'gm-q'; q.textContent = '年电量 ' + c.q + ' MWh';
+        card.appendChild(n); card.appendChild(m); card.appendChild(q);
+        if(g.status === 'draft'){
+          var x = document.createElement('button');
+          x.type = 'button';
+          x.className = 'gm-x';
+          x.textContent = '×';
+          x.setAttribute('aria-label', '释放 ' + c.short);
+          x.addEventListener('click', function(e){
+            e.stopPropagation();
+            askRelease(g.id, idx);
+          });
+          card.appendChild(x);
+        }
+        box.appendChild(card);
+      });
+    }
+    root.querySelector('[data-role="lockGroup"]').disabled = !g.members.length;
+  }
+
+  // ================= 客户区渲染 =================
+  function renderCustomers(){
+    grid.innerHTML = '';
+    var hasDraft = groups.some(function(g){ return g.status === 'draft'; });
+    customers.forEach(function(c, i){
+      var g = groupOf(i);
+      var gc = g ? groupColor(g.id) : null;
+      var on = selected.indexOf(i) >= 0;
+      var div = document.createElement('div');
+      div.className = 'cust ' + (g ? (g.status === 'locked' ? 'locked' : 'draft') : (on ? 'on' : 'unassigned'));
+      div.dataset.type = c.type;
+      if(gc){
+        div.style.setProperty('--gc', gc.c);
+        div.style.setProperty('--gcl', gc.l);
+      }
+      var tag = g
+        ? '<span class="cust-tag solid">配置组 ' + g.id + (g.status === 'locked' ? '<span class="lk">🔒</span>' : '') + '</span>'
+        : '<span class="cust-tag">未配置</span>';
+      var mark = g ? '<span class="dot-mark"></span>' : '<span class="cb"></span>';
+      var assignRow = '';
+      if(!g){
+        assignRow = '<div class="cust-assign-row"><button type="button" class="cust-assign" data-assign="' + i + '"' +
+          (hasDraft ? '' : ' disabled title="暂无草稿配置组"') + '>' +
+          (hasDraft ? '分配到 ▾' : '暂无草稿配置组') + '</button></div>';
+      }
+      div.innerHTML =
+        tag +
+        '<div class="cust-top">' +
+          mark +
+          '<div style="flex:1;min-width:0">' +
+            '<div class="cust-name">' + c.name + '</div>' +
+            '<div class="cust-code">' + c.code + ' · ' + c.type + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cust-meta">' +
+          '<span class="pill q">年电量 ' + c.q + ' MWh</span>' +
+          '<span class="pill ' + c.state + '">' + c.stateText + '</span>' +
+        '</div>' +
+        assignRow;
+      if(!g){
+        div.addEventListener('click', function(){ toggleSelect(i); });
+        var ab = div.querySelector('.cust-assign');
+        if(ab){
+          ab.addEventListener('click', function(e){
+            e.stopPropagation();
+            if(ab.disabled) return;
+            openAssignMenu(ab, i);
+          });
+        }
+      }
+      if(activeType && c.type !== activeType) div.style.display = 'none';
+      grid.appendChild(div);
+    });
+  }
+
+  function toggleSelect(index){
+    var k = selected.indexOf(index);
+    if(k >= 0) selected.splice(k, 1); else selected.push(index);
+    renderCustomers();
+    updateSelectionUI();
+  }
+
+  function updateSelectionUI(){
+    var n = selected.length;
+    document.getElementById('selCount').textContent = '已选 ' + n + ' / ' + customers.length;
+    document.getElementById('selSummary').textContent = n;
+    var btn = document.getElementById('createGroupBtn');
+    btn.textContent = '对所选客户进行配置（' + n + '）';
+    btn.disabled = n === 0;
+  }
+
+  function updateScopeBanner(){
+    var lockedGroups = groups.filter(function(g){ return g.status === 'locked'; });
+    var lockedCustomers = 0;
+    lockedGroups.forEach(function(g){ lockedCustomers += g.members.length; });
+    var assigned = 0, draftCustomers = 0;
+    groups.forEach(function(g){
+      assigned += g.members.length;
+      if(g.status === 'draft') draftCustomers += g.members.length;
+    });
+    var unconfigured = customers.length - assigned;
+    var text = '本次测算纳入：已锁定 ' + lockedGroups.length + ' 组 / ' + lockedCustomers +
+      ' 家客户；未配置 ' + unconfigured + ' 家、草稿 ' + draftCustomers + ' 家未纳入';
+    if(lockedGroups.length === 0) text += '。请锁定至少一个配置组后再测算';
+    var el = document.getElementById('scopeBanner');
+    el.innerHTML = '<b>测算口径</b>　' + text;
+    el.classList.toggle('warn', lockedGroups.length === 0);
+  }
+
+  // ================= 配置池 ⇄ 配置组 =================
+  var assignMenu = null;
+  function closeAssignMenu(){
+    if(assignMenu){ assignMenu.remove(); assignMenu = null; }
+  }
+  function draftGroups(){
+    return groups.filter(function(g){ return g.status === 'draft'; });
+  }
+  function openAssignMenu(btn, index){
+    closeAssignMenu();
+    var list = draftGroups();
+    if(!list.length) return;
+    var menu = document.createElement('div');
+    menu.className = 'assign-menu';
+    var head = document.createElement('div');
+    head.className = 'am-h';
+    head.textContent = '分配到草稿配置组';
+    menu.appendChild(head);
+    list.forEach(function(g){
+      var c = groupColor(g.id);
+      var item = document.createElement('div');
+      item.className = 'am-item';
+      item.innerHTML = '<span class="am-dot" style="background:' + c.c + '"></span>' +
+        '<b>配置组 ' + g.id + '</b>' +
+        '<span class="am-count">' + g.members.length + ' 家</span>';
+      item.addEventListener('click', function(){ assignToGroup(index, g.id); });
+      menu.appendChild(item);
+    });
+    document.body.appendChild(menu);
+    var r = btn.getBoundingClientRect();
+    var mw = menu.offsetWidth, mh = menu.offsetHeight;
+    var left = Math.min(Math.max(8, r.right - mw), window.innerWidth - mw - 8);
+    var top = r.top - mh - 6;
+    if(top < 8) top = r.bottom + 6;
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+    assignMenu = menu;
+  }
+  function refreshGroup(gid){
+    var g = findGroup(gid);
+    var root = groupEl(gid);
+    if(g && root) applyGroupState(root, g);
+  }
+  function assignToGroup(index, gid){
+    var g = findGroup(gid);
+    if(!g || g.status !== 'draft' || groupOf(index)) return;
+    var k = selected.indexOf(index);
+    if(k >= 0) selected.splice(k, 1);
+    g.members.push(index);
+    g.members.sort(function(a, b){ return a - b; });
+    closeAssignMenu();
+    renderCustomers();
+    refreshGroup(gid);
+    updateSelectionUI();
+    updateScopeBanner();
+    toast('已将 ' + customers[index].short + ' 分配到配置组 ' + gid);
+  }
+  // 释放客户：二次确认
+  var pendingRelease = null;
+  var releaseModal = document.getElementById('releaseModal');
+  function askRelease(gid, index){
+    var g = findGroup(gid);
+    if(!g || g.status !== 'draft') return;
+    pendingRelease = { gid: gid, index: index };
+    document.getElementById('releaseName').textContent = customers[index].short;
+    document.getElementById('releaseGroupName').textContent = '配置组 ' + g.id;
+    releaseModal.classList.add('on');
+  }
+  function closeRelease(){
+    releaseModal.classList.remove('on');
+    pendingRelease = null;
+  }
+  document.querySelectorAll('[data-close-release]').forEach(function(b){
+    b.addEventListener('click', closeRelease);
+  });
+  document.getElementById('releaseConfirmBtn').addEventListener('click', function(){
+    if(pendingRelease) releaseMember(pendingRelease.gid, pendingRelease.index);
+    closeRelease();
+  });
+  releaseModal.addEventListener('click', function(e){
+    if(e.target === releaseModal) closeRelease();
+  });
+  function releaseMember(gid, index){
+    var g = findGroup(gid);
+    if(!g || g.status !== 'draft') return;
+    var k = g.members.indexOf(index);
+    if(k < 0) return;
+    g.members.splice(k, 1);
+    renderCustomers();
+    refreshGroup(gid);
+    updateSelectionUI();
+    updateScopeBanner();
+    toast(customers[index].short + ' 已释放回配置池');
+  }
+  // 点空白处 / Esc 关闭分配浮层
+  document.addEventListener('click', function(e){
+    if(!assignMenu || !e.target.closest) return;
+    if(e.target.closest('.assign-menu') || e.target.closest('.cust-assign')) return;
+    closeAssignMenu();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeAssignMenu();
+  });
+
+  // 曲线弹窗（全局单例，打开时记录当前配置组）
+  var modal = document.getElementById('curveModal');
+  function openCurveModal(label, gid){
+    activeGid = (typeof gid === 'number') ? gid : null;
+    document.getElementById('curveMonthLabel').textContent = label;
+    if(activeGid !== null && groupCurve[activeGid]){
+      var inputs = document.querySelectorAll('#curveModal input[type="text"]');
+      groupCurve[activeGid].forEach(function(v, i){ if(inputs[i]) inputs[i].value = v; });
+      syncCurveSum();
+    }
+    modal.classList.add('on');
+  }
+  document.querySelectorAll('#page-config [data-curve]').forEach(function(el){
+    el.addEventListener('click', function(){
+      openCurveModal(el.getAttribute('data-curve'), null);
+    });
+  });
+  document.querySelectorAll('[data-close]').forEach(function(el){
+    el.addEventListener('click', function(){ modal.classList.remove('on'); });
+  });
+  modal.addEventListener('click', function(e){ if(e.target === modal) modal.classList.remove('on'); });
+
+  // 把所有数值型输入升级为 el-input-number 外观（右侧上下步进按钮）
+  function enhanceNumberInputs(root){
+    root = root || document;
+    root.querySelectorAll('input[type="text"]').forEach(function(inp){
+      var v = (inp.value || '').trim();
+      if(!/^-?\d+(\.\d+)?$/.test(v)) return; // 跳过日期等非数值输入
+      if(inp.closest('.num')) return;
+      if(inp.parentNode && inp.parentNode.classList && inp.parentNode.classList.contains('num')) return;
+      var w = inp.style.width || '';
+      var step = v.indexOf('.') >= 0 ? 0.1 : 1;
+      var box = document.createElement('div');
+      box.className = 'num';
+      if(w) box.style.width = w;
+      var steps = document.createElement('div');
+      steps.className = 'steps';
+      steps.innerHTML = '<button type="button" data-dir="up" aria-label="增加"></button>' +
+                        '<button type="button" data-dir="down" aria-label="减少"></button>';
+      inp.parentNode.insertBefore(box, inp);
+      box.appendChild(inp);
+      box.appendChild(steps);
+      inp.removeAttribute('style');
+      steps.addEventListener('click', function(e){
+        var b = e.target.closest('button');
+        if(!b) return;
+        var cur = parseFloat(inp.value);
+        if(isNaN(cur)) cur = 0;
+        var next = cur + (b.getAttribute('data-dir') === 'up' ? step : -step);
+        inp.value = next.toFixed(step < 1 ? 1 : 0);
+      });
+    });
+  }
+  enhanceNumberInputs();
+
+  /* ================= 交互联动 ================= */
+  function toast(msg){
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 1800);
+  }
+  // ================= 配置组卡片 =================
+  var deleteTimers = {};
+
+  function renderGroup(g){
+    var frag = groupTpl.content.cloneNode(true);
+    var root = frag.querySelector('.group-card');
+    root.dataset.gid = g.id;
+    var c = groupColor(g.id);
+    root.style.setProperty('--gc', c.c);
+    root.style.setProperty('--gcl', c.l);
+    groupsWrap.appendChild(frag);
+    bindGroup(root, g.id);
+    enhanceNumberInputs(root);
+    syncGroupAll(root);
+    applyGroupState(root, g);
+  }
+
+  function segVal(el){
+    var i = el && el.querySelector('input:checked');
+    return i ? i.value : '';
+  }
+  function setSeg(el, v){
+    if(!el) return;
+    el.querySelectorAll('.el-radio-button').forEach(function(l){
+      var inp = l.querySelector('input');
+      var on = inp.value === v;
+      inp.checked = on;
+      l.classList.toggle('is-active', on);
+    });
+  }
+
+  function bindGroup(root, gid){
+    function q(role){ return root.querySelector('[data-role="' + role + '"]'); }
+    function onSeg(role, fn){
+      var el = q(role);
+      el.addEventListener('click', function(e){
+        var lbl = e.target.closest('.el-radio-button');
+        if(!lbl) return;
+        var inp = lbl.querySelector('input');
+        if(!inp || inp.disabled) return;
+        setSeg(el, inp.value);
+        fn();
+      });
+    }
+    onSeg('stdType', function(){ syncStd(root); });
+    onSeg('fixMode', function(){ syncFix(root); });
+    onSeg('curveMode', function(){ syncCurveMode(root); });
+    onSeg('coalToggle', function(){ syncCoal(root); });
+    onSeg('pvToggle', function(){ syncPv(root); });
+    onSeg('pvType', function(){ syncPv(root); });
+    root.querySelectorAll('[data-role="ratioInput"]').forEach(function(inp){
+      inp.addEventListener('input', function(){ syncRatio(root); });
+    });
+    q('curveBtn').addEventListener('click', function(){
+      openCurveModal('配置组 ' + gid + ' · 自定义曲线', gid);
+    });
+    q('editFixedPriceBtn').addEventListener('click', function(){
+      openFixedPriceModal(gid);
+    });
+    q('lockGroup').addEventListener('click', function(){ setGroupStatus(gid, 'locked'); });
+    q('unlockGroup').addEventListener('click', function(){ setGroupStatus(gid, 'draft'); });
+    q('deleteGroup').addEventListener('click', function(e){ requestDeleteGroup(gid, e.currentTarget); });
+  }
+
+  function syncGroupAll(root){
+    syncStd(root);
+    syncFix(root);
+    syncCurveMode(root);
+    syncCoal(root);
+    syncPv(root);
+    syncRatio(root);
+  }
+
+  function applyGroupState(root, g){
+    var locked = g.status === 'locked';
+    root.classList.toggle('locked', locked);
+    root.classList.toggle('draft', !locked);
+    var statusEl = root.querySelector('[data-role="groupStatus"]');
+    statusEl.textContent = locked ? '已锁定' : '草稿';
+    statusEl.className = 'tag ' + (locked ? 'teal' : 'amber');
+    root.querySelector('[data-role="groupTitle"]').textContent = '配置组 ' + g.id;
+    syncGroupHeader(root, g);
+    root.querySelectorAll('.card-b input, .card-b select, .card-b button').forEach(function(el){
+      el.disabled = locked;
+    });
+    root.querySelectorAll('.seg').forEach(function(s){ s.classList.toggle('is-disabled', locked); });
+    root.querySelector('[data-role="deleteGroup"]').disabled = locked;
+    root.querySelector('[data-role="lockGroup"]').style.display = locked ? 'none' : '';
+    root.querySelector('[data-role="unlockGroup"]').style.display = locked ? '' : 'none';
+    if(!locked) syncGroupAll(root);
+  }
+
+  function setGroupStatus(gid, status){
+    var g = findGroup(gid);
+    var root = groupEl(gid);
+    if(!g || !root) return;
+    g.status = status;
+    applyGroupState(root, g);
+    renderCustomers();
+    updateScopeBanner();
+    toast(status === 'locked'
+      ? '已锁定配置组 ' + gid + '，' + g.members.length + ' 家客户纳入测算'
+      : '已解锁配置组 ' + gid + '，可继续修改');
+  }
+
+  function requestDeleteGroup(gid, btn){
+    if(btn.dataset.confirm === '1'){
+      clearTimeout(deleteTimers[gid]);
+      removeGroup(gid, '已删除配置组 ' + gid);
+      return;
+    }
+    btn.dataset.confirm = '1';
+    btn.textContent = '确认删除？';
+    btn.classList.add('danger');
+    deleteTimers[gid] = setTimeout(function(){
+      btn.dataset.confirm = '';
+      btn.textContent = '删除组';
+      btn.classList.remove('danger');
+    }, 3000);
+  }
+
+  function removeGroup(gid, msg){
+    var g = findGroup(gid);
+    if(!g) return;
+    clearTimeout(deleteTimers[gid]);
+    var root = groupEl(gid);
+    if(root) root.remove();
+    groups = groups.filter(function(x){ return x.id !== gid; });
+    applyGroupColors();
+    renderCustomers();
+    updateScopeBanner();
+    toast(msg + '，' + g.members.length + ' 家客户恢复为未配置');
+  }
+
+  // 标准平价：月度 / 年度只显示各自字段
+  function syncStd(root){
+    var year = segVal(root.querySelector('[data-role="stdType"]')) === 'year';
+    root.querySelector('[data-role="stdMonthFields"]').style.display = year ? 'none' : 'contents';
+    root.querySelector('[data-role="stdYearFields"]').style.display = year ? '' : 'none';
+    root.querySelector('[data-role="stdNote"]').textContent = year
+      ? '年度模式：结算均价 × 曲线比例（不拆分 80/20）。'
+      : '月度模式：月基准价 × 曲线比例 × 80% + 日前价 × 20%。';
+  }
+
+  // 竞价：固定价方式
+  function syncFix(root){
+    var batch = segVal(root.querySelector('[data-role="fixMode"]')) === 'batch';
+    root.querySelector('[data-role="fixMonthlyFields"]').style.display = batch ? 'none' : '';
+    root.querySelector('[data-role="fixBatchFields"]').style.display = batch ? '' : 'none';
+  }
+
+  // 竞价：分时曲线模式
+  function syncCurveMode(root){
+    root.querySelector('[data-role="customCurveFields"]').style.display =
+      segVal(root.querySelector('[data-role="curveMode"]')) === 'custom' ? '' : 'none';
+  }
+
+  // 煤电联动
+  function syncCoal(root){
+    root.querySelector('[data-role="coalFields"]').style.display =
+      segVal(root.querySelector('[data-role="coalToggle"]')) === 'on' ? '' : 'none';
+  }
+
+  // 峰谷调节
+  function syncPv(root){
+    var pvToggle = root.querySelector('[data-role="pvToggle"]');
+    var pvType = root.querySelector('[data-role="pvType"]');
+    var on = segVal(pvToggle) === 'on';
+    root.querySelector('[data-role="pvFields"]').style.display = on ? 'contents' : 'none';
+    var pvNotes = root.querySelector('.pv-notes');
+    if(pvNotes) pvNotes.style.display = on ? '' : 'none';
+    var flat = segVal(pvType) === 'flat';
+    var regionField = root.querySelector('[data-role="pvRegionField"]');
+    var region = root.querySelector('[data-role="pvRegion"]');
+    regionField.style.opacity = flat ? '.5' : '';
+    region.disabled = flat;
+    root.querySelector('[data-role="pvKpis"]').style.display = flat ? 'none' : '';
+    root.querySelector('[data-role="pvNote"]').textContent = flat
+      ? '非峰谷计量点仅执行平段价格，不参与过渡性峰谷调节。'
+      : '峰时段 10-12 / 14-19 点，谷时段 0-8 点，其余为平段。峰谷净额独立叠加，不进入套餐价格上限计算。';
+  }
+
+  // 三项竞价占比合计
+  function syncRatio(root){
+    var sum = 0;
+    root.querySelectorAll('[data-role="ratioInput"]').forEach(function(inp){
+      sum += parseFloat(inp.value) || 0;
+    });
+    var ok = Math.abs(sum - 100) < 0.001;
+    var el = root.querySelector('[data-role="ratioSum"]');
+    el.textContent = (Math.round(sum * 100) / 100).toString() + '%';
+    el.className = ok ? '' : 'bad';
+    var tip = root.querySelector('[data-role="ratioTip"]');
+    tip.textContent = ok ? '校验通过' : '合计须为 100%';
+    tip.style.color = ok ? '' : 'var(--red)';
+  }
+
+  // 新建配置组
+  document.getElementById('createGroupBtn').addEventListener('click', function(){
+    if(!selected.length) return;
+    groupSeq++;
+    var g = {id:groupSeq, status:'draft', members:selected.slice().sort(function(a,b){ return a-b; })};
+    groups.push(g);
+    selected = [];
+    renderGroup(g);
+    renderCustomers();
+    updateSelectionUI();
+    updateScopeBanner();
+    toast('已创建配置组 ' + g.id + '（' + g.members.length + ' 家客户），锁定后才纳入测算');
+  });
+
+  // 测算周期：单月启用月份并筛选明细
+  var periodMode = document.querySelector('[data-role="periodMode"]');
+  function periodModeValue(){
+    var checked = periodMode.querySelector('input:checked');
+    return checked ? checked.value : 'year';
+  }
+  var monthSel = document.getElementById('monthSel');
+  function cellNum(td){
+    var v = parseFloat((td.textContent || '').replace(/,/g, '').replace(/[^\d.\-]/g, ''));
+    return isNaN(v) ? 0 : v;
+  }
+  function filterTable(boxId, month, single){
+    var box = document.getElementById(boxId);
+    var rows = box.querySelectorAll('tbody tr');
+    var shown = null;
+    rows.forEach(function(tr){
+      if(tr.classList.contains('total')){
+        tr.style.display = single ? 'none' : '';
+        return;
+      }
+      var match = tr.children[0].textContent.trim().indexOf(month) === 0;
+      if(single){
+        tr.style.display = match ? '' : 'none';
+        if(match) shown = tr;
+      }else{
+        tr.style.display = '';
+      }
+    });
+    return shown;
+  }
+  function applyPeriod(){
+    var single = periodModeValue() === 'month';
+    var month = (monthSel.value || '').slice(0, 7);
+    document.getElementById('periodBanner').style.display = single ? '' : 'none';
+
+    var r = filterTable('res-retail', month, single);
+    if(single && r){
+      var c = r.children;
+      var useBid = c[7].textContent.indexOf('竞价') >= 0;
+      document.getElementById('tRetailFee').textContent = '当月零售电费';
+      document.getElementById('vRetailFee').innerHTML =
+        (useBid ? cellNum(c[6]) : cellNum(c[5])).toFixed(2) + '<small>万元</small>';
+      document.getElementById('tRetailPrice').textContent = '当月综合电价';
+      document.getElementById('vRetailPrice').innerHTML =
+        (useBid ? cellNum(c[3]) : cellNum(c[2])).toFixed(1) + '<small>元/MWh</small>';
+      document.getElementById('vStdFee').innerHTML = cellNum(c[5]).toFixed(2) + '<small>万元</small>';
+      document.getElementById('vBidFee').innerHTML = cellNum(c[6]).toFixed(2) + '<small>万元</small>';
+    }else if(!single){
+      document.getElementById('tRetailFee').textContent = '全年零售电费';
+      document.getElementById('vRetailFee').innerHTML = '3610.84<small>万元</small>';
+      document.getElementById('tRetailPrice').textContent = '零售综合电价';
+      document.getElementById('vRetailPrice').innerHTML = '459.2<small>元/MWh</small>';
+      document.getElementById('vStdFee').innerHTML = '3609.25<small>万元</small>';
+      document.getElementById('vBidFee').innerHTML = '3600.35<small>万元</small>';
+    }
+
+    var cr = filterTable('res-cost', month, single);
+    var costHero = document.querySelector('#res-cost .hero');
+    if(costHero) costHero.style.gridTemplateColumns = single ? 'repeat(2,1fr)' : '';
+    if(single && cr){
+      var q = cellNum(cr.children[1]);
+      var cost = cellNum(cr.children[7]);
+      document.getElementById('tCostFee').textContent = '当月购电成本';
+      document.getElementById('vCostFee').innerHTML = cost.toFixed(2) + '<small>万元</small>';
+      document.getElementById('tCostPrice').textContent = '当月综合购电单价';
+      document.getElementById('vCostPrice').innerHTML =
+        (q > 0 ? (cost * 10000 / q) : 0).toFixed(1) + '<small>元/MWh</small>';
+      document.getElementById('cKpi3').style.display = 'none';
+      document.getElementById('cKpi4').style.display = 'none';
+    }else if(!single){
+      document.getElementById('tCostFee').textContent = '全年购电成本';
+      document.getElementById('vCostFee').innerHTML = '3325.68<small>万元</small>';
+      document.getElementById('tCostPrice').textContent = '综合购电单价';
+      document.getElementById('vCostPrice').innerHTML = '423.0<small>元/MWh</small>';
+      document.getElementById('cKpi3').style.display = '';
+      document.getElementById('cKpi4').style.display = '';
+    }
+  }
+  function syncPeriod(){
+    var single = periodModeValue() === 'month';
+    monthSel.disabled = !single;
+    monthSel.style.opacity = single ? '' : '.55';
+    applyPeriod();
+  }
+  periodMode.addEventListener('change', syncPeriod);  monthSel.addEventListener('change', applyPeriod);
+  syncPeriod();
+
+  // 客户类型筛选
+  var chips = document.querySelectorAll('.type-chips .chip');
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      chips.forEach(function(x){ x.classList.remove('on'); });
+      chip.classList.add('on');
+      activeType = chip.getAttribute('data-type');
+      renderCustomers();
+    });
+  });
+
+  // 全选完整 / 清空
+  document.getElementById('selectCompleteBtn').addEventListener('click', function(){
+    customers.forEach(function(c, i){
+      if(c.state === 'miss') return;
+      if(groupOf(i)) return;
+      if(selected.indexOf(i) < 0) selected.push(i);
+    });
+    renderCustomers();
+    updateSelectionUI();
+  });
+  document.getElementById('clearAllBtn').addEventListener('click', function(){
+    selected = [];
+    renderCustomers();
+    updateSelectionUI();
+  });
+
+  // 保存 / 拉取 提示
+  document.getElementById('saveConfigBtn').addEventListener('click', function(){
+    toast('已保存月度参数配置（仅提交基准价、结算均价、权重、典型曲线）');
+  });
+  document.getElementById('pullBtn').addEventListener('click', function(){
+    toast('已跳过已存日期，仅拉取缺失区间（原型演示）');
+  });
+
+  // 12 个月固定价弹窗（全局单例，记录当前配置组）
+  var fixedPriceModal = document.getElementById('fixedPriceModal');
+  function openFixedPriceModal(gid){
+    activeGid = (typeof gid === 'number') ? gid : null;
+    if(activeGid !== null && groupFixPrices[activeGid]){
+      var inputs = document.querySelectorAll('#fixedPriceModal input[type="text"]');
+      groupFixPrices[activeGid].forEach(function(v, i){ if(inputs[i]) inputs[i].value = v; });
+    }
+    fixedPriceModal.classList.add('on');
+  }
+  document.querySelectorAll('[data-close-price]').forEach(function(el){
+    el.addEventListener('click', function(){ fixedPriceModal.classList.remove('on'); });
+  });
+  fixedPriceModal.addEventListener('click', function(e){
+    if(e.target === fixedPriceModal) fixedPriceModal.classList.remove('on');
+  });
+  document.getElementById('fixedPriceConfirm').addEventListener('click', function(){
+    if(activeGid !== null){
+      var vals = [];
+      document.querySelectorAll('#fixedPriceModal input[type="text"]').forEach(function(inp){
+        vals.push(inp.value);
+      });
+      groupFixPrices[activeGid] = vals;
+      var root = groupEl(activeGid);
+      if(root){
+        var hint = root.querySelector('[data-role="fixMonthlyHint"]');
+        if(hint) hint.textContent = '逐月固定价：已单独设置 12 个月固定价（317 ~ 544 元/MWh）。';
+        syncFix(root);
+      }
+      toast('已更新配置组 ' + activeGid + ' 的 12 个月固定价');
+    }else{
+      toast('已更新 12 个月固定价');
+    }
+    activeGid = null;
+  });
+
+  // 权重合计
+  var weightInputs = document.querySelectorAll('#monthlyParamTable tbody tr:not(.total) td:nth-child(4) input');
+  function syncWeight(){
+    var sum = 0;
+    weightInputs.forEach(function(inp){ sum += parseFloat(inp.value) || 0; });
+    var el = document.getElementById('weightSum');
+    el.textContent = sum.toFixed(2) + '%';
+    el.style.color = Math.abs(sum - 100) < 0.001 ? '' : 'var(--red)';
+  }
+  weightInputs.forEach(function(inp){ inp.addEventListener('input', syncWeight); });
+  syncWeight();
+
+  // 曲线弹窗：合计实时校验
+  var curveInputs = document.querySelectorAll('#curveModal input[type="text"]');
+  function syncCurveSum(){
+    var sum = 0;
+    curveInputs.forEach(function(inp){ sum += parseFloat(inp.value) || 0; });
+    var el = document.getElementById('curveSum');
+    el.textContent = sum.toFixed(2);
+    el.className = Math.abs(sum - 24) < 0.001 ? '' : 'bad';
+    if(el.parentNode) el.parentNode.style.color = '';
+  }
+  curveInputs.forEach(function(inp){ inp.addEventListener('input', syncCurveSum); });
+  syncCurveSum();
+
+  // 曲线弹窗确认：写回当前配置组并触发该组联动
+  document.getElementById('curveConfirm').addEventListener('click', function(){
+    if(activeGid !== null){
+      var vals = [];
+      curveInputs.forEach(function(inp){ vals.push(parseFloat(inp.value) || 0); });
+      groupCurve[activeGid] = vals;
+      var root = groupEl(activeGid);
+      if(root){
+        var badge = root.querySelector('[data-role="curveBadge"]');
+        var sum = vals.reduce(function(a, b){ return a + b; }, 0);
+        if(badge) badge.textContent = '已保存自定义曲线（24 点合计 ' + sum.toFixed(2) + '）';
+        syncCurveMode(root);
+      }
+      toast('已保存配置组 ' + activeGid + ' 的自定义 24 点曲线');
+    }
+    activeGid = null;
+  });
+
+  // ================= 初始化 =================
+  renderGroup(groups[0]);
+  renderCustomers();
+  updateSelectionUI();
+  updateScopeBanner();
+  enhanceNumberInputs(document);
+</script>
+</body>
+</html>

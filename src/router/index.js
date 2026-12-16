@@ -439,6 +439,26 @@ const router = createRouter({
             },
         },
         {
+            path: "/retail-contracts",
+            name: "RetailContracts",
+            component: () => import("@/pages/RetailContractPage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "合同列表", icon: "bi bi-file-earmark-text" },
+            },
+        },
+        {
+            path: "/retail-contracts/upload",
+            name: "RetailContractUpload",
+            component: () => import("@/pages/RetailContractPage/Upload.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "合同上传", icon: "bi bi-cloud-arrow-up" },
+            },
+        },
+        {
             path: "/daily-demand-report-v2",
             name: "DailyDemandReportV2",
             component: () => import("@/DailyDemandReportV2/index.vue"),
@@ -500,19 +520,6 @@ const router = createRouter({
                 },
             },
         },
-        {
-            path: "/official-spread-query",
-            name: "OfficialSpreadQuery",
-            component: () => import("@/pages/OfficialSpreadPage/index.vue"),
-            meta: {
-                module: "trading",
-                permission: "internal",
-                breadcrumb: {
-                    title: "价差官方统调版查询",
-                    icon: "bi bi-table",
-                },
-            },
-        },
         // {
         //     path: "/daily-demand-report/history",
         //     name: "DailyDemandHistory",
@@ -549,6 +556,16 @@ const router = createRouter({
                 module: "trading",
                 permission: "internal",
                 breadcrumb: { title: "多日交易", icon: "bi bi-sun" },
+            },
+        },
+        {
+            path: "/official-spread",
+            name: "OfficialSpreadQuery",
+            component: () => import("@/OfficialSpreadPage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "价差官方统调版查询", icon: "bi bi-journal-check" },
             },
         },
         {
@@ -632,6 +649,16 @@ const router = createRouter({
                 module: "trading",
                 permission: "internal",
                 breadcrumb: { title: "参数配置", icon: "bi bi-sliders" },
+            },
+        },
+        {
+            path: "/annual-trading",
+            name: "AnnualTradingAssist",
+            component: () => import("@/pages/AnnualTradingPage/index.vue"),
+            meta: {
+                module: "trading",
+                permission: "internal",
+                breadcrumb: { title: "年度交易辅助", icon: "bi bi-bar-chart-line" },
             },
         },
         {
@@ -740,7 +767,16 @@ const sidebarMenuConfig = {
             { title: "用户均价配置", route: "/user-price-config" },
             { title: "月度需求申报", route: "/monthly-demand-report" },
             { title: "多日交易", route: "/multiday-trading" },
-            { title: "价差官方统调版查询", route: "/official-spread-query" },
+            { title: "价差官方统调版查询", route: "/official-spread" },
+            {
+                title: "已签约售电客户",
+                icon: "bi-file-earmark-text",
+                permission: "internal",
+                children: [
+                    { title: "合同列表", route: "/retail-contracts" },
+                    { title: "合同上传", route: "/retail-contracts/upload" },
+                ],
+            },
             {
                 title: "售电用户管理",
                 icon: "bi-people",
@@ -760,6 +796,7 @@ const sidebarMenuConfig = {
                     { title: "签约指导", route: "/signing-guidance" },
                     { title: "公式说明", route: "/signing-guidance/formulas" },
                     { title: "参数配置", route: "/market-config" },
+                    { title: "年度交易辅助", route: "/annual-trading" },
                     { title: "履约保函测算", route: "/bond-calculator" },
                     { title: "日前电价", route: "/signing-guidance/spot-price" },
                     { title: "市场曲线", route: "/signing-guidance/market-curve" },
