@@ -83,6 +83,8 @@ export const listCustomers = (params) =>
     request.get("/api/retail-customers", { params });
 export const listPullableFromContracts = () =>
     request.get("/api/retail-customers/pullable-from-contracts");
+export const refreshSignedStatus = () =>
+    request.post("/api/retail-customers/refresh-signed-status");
 export const getCustomer = (id) => request.get(`/api/retail-customers/${id}`);
 export const createCustomer = (data) =>
     request.post("/api/retail-customers", data);

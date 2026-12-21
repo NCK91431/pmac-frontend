@@ -3,6 +3,8 @@ import logoUrl from "./assets/logo.svg";
 import trinaLogoUrl from "./assets/trina_logo.svg";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
+// Font Awesome 自托管（原先从 cdnjs 外链引入，存在完整性校验与 CSP 问题）
+import "@fortawesome/fontawesome-free/css/all.min.css";
 import { createApp } from "vue";
 import ElementPlus from "element-plus";
 import "element-plus/dist/index.css";

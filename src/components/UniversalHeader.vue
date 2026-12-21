@@ -121,6 +121,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { useLoadForecastStore } from "@/store/load";
 import { useI18n } from "vue-i18n";
 import Bread from "./Bread.vue";
+import defaultAvatarUrl from "@/assets/images/default-avatar.png";
 
 const { t } = useI18n();
 
@@ -133,9 +134,7 @@ const isHaveUser = computed(() => Boolean(user.value));
 
 const router = useRouter();
 
-const avatarURL = ref(
-  "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
-);
+const avatarURL = ref(defaultAvatarUrl);
 
 function onLogout() {
   ElMessageBox.confirm("您确定要登出此账号吗?", "Warning", {

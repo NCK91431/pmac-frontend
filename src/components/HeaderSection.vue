@@ -230,6 +230,7 @@ import { useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { useLoadForecastStore } from "@/store/load";
 import LanguageToggle from "./LanguageToggle.vue";
+import defaultAvatarUrl from "@/assets/images/default-avatar.png";
 import { useI18n } from "vue-i18n";
 const { t } = useI18n(); // 获取 t 函数
 
@@ -243,9 +244,7 @@ const isHaveUser = computed(() => Boolean(user.value));
 
 const router = useRouter();
 
-const avatarURL = ref(
-  "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
-);
+const avatarURL = ref(defaultAvatarUrl);
 
 // 添加移动端状态和菜单控制
 const isMobile = ref(false);

@@ -36,6 +36,20 @@
                 <el-tag v-if="costHasData === false" type="warning" size="small" effect="light">
                     该年份未导入成本侧电量明细，可到参数配置页导入
                 </el-tag>
+                <div class="position-setting">
+                    <span class="toolbar-note">目标仓位</span>
+                    <el-input-number
+                        v-model="positionRatio"
+                        class="position-input"
+                        size="small"
+                        :min="0"
+                        :max="100"
+                        :step="5"
+                        :precision="0"
+                        controls-position="right"
+                    />
+                    <span class="toolbar-note">%</span>
+                </div>
             </div>
 
             <div class="chart-wrap">
@@ -44,6 +58,7 @@
                     :customer-data="customerData"
                     :cost-data="costData"
                     :purchased-data="store.purchasedByMonth"
+                    :position-ratio="positionRatio"
                 />
                 <div v-if="!store.selectedCustomerIds.length" class="chart-empty">请选择售电客户</div>
             </div>
@@ -75,6 +90,8 @@ const costData = ref(new Array(12).fill(0));
 const costHasData = ref(true);
 const usageYears = ref([]);
 const costYears = ref([]);
+// 目标仓位百分比，默认 60%
+const positionRatio = ref(60);
 
 // 兜底年份：签约参数里的用电年份、电价年份各取前后一年
 const fallbackYears = computed(() => {
@@ -206,6 +223,17 @@ onMounted(async () => {
 .toolbar-note {
     font-size: 11.5px;
     color: #64748b;
+}
+
+.position-setting {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.position-input {
+    width: 88px;
 }
 
 .chart-wrap {

@@ -127,7 +127,7 @@ const parks = [
 /* 页面标题样式 */
 .page-header {
     background: linear-gradient(rgba(26, 58, 95, 0.85), rgba(44, 82, 130, 0.9)),
-        url("https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80");
+        url("../../assets/images/aboutus-bg.jpg");
     background-size: cover;
     background-position: center;
     color: white;

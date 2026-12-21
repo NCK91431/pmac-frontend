@@ -78,6 +78,14 @@
         <div class="card-head">
           <span class="card-title">客户档案</span>
           <span class="card-desc">共 {{ total }} 位客户</span>
+          <el-button
+            class="refresh-signed-btn"
+            size="small"
+            :loading="refreshing"
+            @click="handleRefreshSigned"
+          >
+            <i class="bi bi-arrow-repeat" />刷新签约状态
+          </el-button>
         </div>
       </template>
 
@@ -198,6 +206,39 @@
 
     <PullSignedCustomersDialog v-model="pullVisible" @pulled="loadCustomers" />
 
+    <el-dialog
+      v-model="refreshVisible"
+      title="签约状态已更新"
+      width="520px"
+      append-to-body
+    >
+      <div class="refresh-summary">
+        已把 <b>{{ refreshedCustomers.length }}</b> 位客户更新为「已签约」
+      </div>
+      <div class="refresh-list">
+        <div
+          v-for="item in refreshedCustomers"
+          :key="item.id"
+          class="refresh-item"
+        >
+          <span class="refresh-name" :title="item.customer_name">
+            {{ item.customer_name }}
+          </span>
+          <span class="refresh-code">{{ item.customer_code }}</span>
+          <el-tag size="small" type="info" effect="plain">
+            {{ SIGNED_STATUS_LABELS[item.from_status] || item.from_status }}
+          </el-tag>
+          <i class="bi bi-arrow-right refresh-arrow" />
+          <el-tag size="small" type="success" effect="light">已签约</el-tag>
+        </div>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="refreshVisible = false">
+          确认
+        </el-button>
+      </template>
+    </el-dialog>
+
     <CustomerFormDialog
       v-model="dialogVisible"
       :customer="editingCustomer"
@@ -216,6 +257,7 @@ import PageHeader from "@/components/PageHeader.vue";
 import {
   listCustomers,
   deleteCustomer,
+  refreshSignedStatus,
   USER_TYPE_OPTIONS,
   USER_TYPE_LABELS,
   PV_REGION_LABELS,
@@ -241,9 +283,34 @@ const filters = reactive({
 const dialogVisible = ref(false);
 const editingCustomer = ref(null);
 const pullVisible = ref(false);
+const refreshing = ref(false);
+const refreshVisible = ref(false);
+const refreshedCustomers = ref([]);
 
 const openPull = () => {
   pullVisible.value = true;
+};
+
+// 合同列表里的客户都是已签约的：把档案中尚未标记为已签约的客户同步过去
+const handleRefreshSigned = async () => {
+  if (refreshing.value) return;
+  refreshing.value = true;
+  try {
+    const res = await refreshSignedStatus();
+    const updated = res.data?.data?.updated;
+    const items = Array.isArray(updated) ? updated : [];
+    if (!items.length) {
+      ElMessage.info("所有客户签约状态已是最新");
+      return;
+    }
+    refreshedCustomers.value = items;
+    refreshVisible.value = true;
+    await loadCustomers();
+  } catch (error) {
+    ElMessage.error(error?.response?.data?.error || "刷新签约状态失败");
+  } finally {
+    refreshing.value = false;
+  }
 };
 
 const formatTotal = (value) => {
@@ -435,6 +502,68 @@ onMounted(loadCustomers);
 .card-desc {
   font-size: 13px;
   color: #6b7280;
+}
+
+.refresh-signed-btn {
+  margin-left: auto;
+  border-radius: 9px;
+}
+
+.refresh-signed-btn i {
+  margin-right: 4px;
+}
+
+.refresh-summary {
+  font-size: 13.5px;
+  color: #334155;
+  margin-bottom: 10px;
+}
+
+.refresh-summary b {
+  color: #0f172a;
+}
+
+.refresh-list {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid #eef2f7;
+  border-radius: 10px;
+}
+
+.refresh-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid #f1f5fb;
+}
+
+.refresh-item:last-child {
+  border-bottom: none;
+}
+
+.refresh-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: #0f172a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.refresh-code {
+  flex: none;
+  font-size: 12px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.refresh-arrow {
+  flex: none;
+  font-size: 12px;
+  color: #cbd5e1;
 }
 
 .pagination-bar {
