@@ -38,6 +38,15 @@
                         <i class="bi bi-diagram-3" />
                         按配置组
                     </button>
+                    <button
+                        type="button"
+                        class="seg-btn"
+                        :class="{ active: viewMode === 'signed' }"
+                        @click="viewMode = 'signed'"
+                    >
+                        <i class="bi bi-patch-check" />
+                        按签约状态
+                    </button>
                 </div>
             </div>
             <span class="sel-count">已选 <b>{{ store.selection.length }}</b> 家</span>
@@ -122,6 +131,9 @@
                         </div>
 
                         <div class="cust-meta">
+                            <span class="pill sign" :class="`sign-${signedOf(c)}`">
+                                {{ signedLabel(c) }}
+                            </span>
                             <span class="pill q">{{ annualQ(c) }} MWh</span>
                             <span v-if="store.missingDays(c) > 0" class="pill miss">
                                 缺 {{ store.missingDays(c) }} 天
@@ -180,7 +192,7 @@
                 </div>
             </section>
             <div v-if="!sections.length" class="section-empty">
-                未找到匹配「{{ keyword.trim() }}」的客户
+                {{ keyword.trim() ? `未找到匹配「${keyword.trim()}」的客户` : "暂无客户数据" }}
             </div>
         </div>
         <el-empty v-else description="暂无客户数据" :image-size="70" />
@@ -193,7 +205,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { useSigningGuidanceStore, groupColor } from "@/store/signingGuidance";
 
 const store = useSigningGuidanceStore();
-// type：按客户类型分区；group：按配置组（含未分组）分区
+// type：按客户类型分区；group：按配置组（含未分组）分区；signed：按签约状态分区
 const viewMode = ref("type");
 const collapsedSections = ref({});
 const keyword = ref("");
@@ -226,6 +238,19 @@ const TYPE_COLORS = {
 
 const typeLabel = (type) => TYPE_LABELS[type] || "其他";
 
+// 签约状态：顺序与配色沿用售电客户档案口径（已签约绿、待签约橙、未签约灰）
+const SIGNED_ORDER = [
+    { key: "signed", label: "已签约", color: "#10b981" },
+    { key: "unsigned", label: "未签约", color: "#94a3b8" },
+    { key: "pending", label: "待签约", color: "#f59e0b" },
+];
+const SIGNED_LABELS = SIGNED_ORDER.reduce((acc, item) => {
+    acc[item.key] = item.label;
+    return acc;
+}, {});
+const signedOf = (c) => (SIGNED_LABELS[c.signed_status] ? c.signed_status : "unsigned");
+const signedLabel = (c) => SIGNED_LABELS[signedOf(c)];
+
 const isSectionCollapsed = (key) => Boolean(collapsedSections.value[key]);
 const toggleSection = (key) => {
     collapsedSections.value[key] = !collapsedSections.value[key];
@@ -255,6 +280,21 @@ const sections = computed(() => {
                 kind: "type",
                 type,
                 title: typeLabel(type),
+                customers: list,
+                count: list.length,
+                selected: list.filter((c) => isSelected(c.id)).length,
+            };
+        }).filter((sec) => sec.count > 0);
+    }
+
+    if (viewMode.value === "signed") {
+        return SIGNED_ORDER.map((item) => {
+            const list = listAll.filter((c) => signedOf(c) === item.key);
+            return {
+                key: `signed-${item.key}`,
+                kind: "signed",
+                signed: item.key,
+                title: item.label,
                 customers: list,
                 count: list.length,
                 selected: list.filter((c) => isSelected(c.id)).length,
@@ -295,6 +335,9 @@ const sections = computed(() => {
 
 const sectionColor = (sec) => {
     if (sec.kind === "type") return TYPE_COLORS[sec.type] || TYPE_COLORS.other;
+    if (sec.kind === "signed") {
+        return SIGNED_ORDER.find((item) => item.key === sec.signed)?.color || "#94a3b8";
+    }
     if (sec.kind === "group") {
         return groupColor(store.groupIndexMap[sec.group.id] ?? 0);
     }
@@ -732,6 +775,31 @@ const handleCreateGroup = () => {
 .pill.q {
     background: #eef4ff;
     color: #1d4ed8;
+}
+.pill.sign {
+    font-weight: 600;
+}
+.pill.sign::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 1px;
+}
+.pill.sign-signed {
+    background: #e8f6f3;
+    color: #0f766e;
+}
+.pill.sign-pending {
+    background: #fef7e6;
+    color: #b45309;
+}
+.pill.sign-unsigned {
+    background: #f2f5fa;
+    color: #7b8797;
 }
 .cust-foot {
     display: flex;

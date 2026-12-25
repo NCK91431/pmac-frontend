@@ -411,6 +411,14 @@ const router = createRouter({
             },
         },
         {
+            path: "/microgrid-survey",
+            name: "MicrogridSurvey",
+            component: () => import("@/pages/MicrogridSurveyPage/index.vue"),
+            meta: {
+                breadcrumb: { title: "优化试用调查", icon: "bi bi-clipboard2-check" },
+            },
+        },
+        {
             path: "/admin/access-stats",
             name: "AccessStats",
             component: () => import("@/pages/Admin/AccessStats.vue"),
@@ -701,6 +709,46 @@ const router = createRouter({
                 breadcrumb: { title: "日前电价", icon: "bi bi-lightning-charge" },
             },
         },
+        {
+            path: "/microgrid-monitor",
+            name: "MicrogridMonitor",
+            component: () => import("@/pages/MicrogridMonitorPage/index.vue"),
+            meta: {
+                module: "microgrid_service",
+                permission: "internal",
+                breadcrumb: { title: "微电网监控", icon: "bi bi-broadcast-pin" },
+            },
+        },
+        {
+            path: "/microgrid-revenue-attribution",
+            name: "MicrogridRevenueAttribution",
+            component: () => import("@/pages/MicrogridRevenueAttributionPage/index.vue"),
+            meta: {
+                module: "microgrid_service",
+                permission: "internal",
+                breadcrumb: { title: "收益归因", icon: "bi bi-graph-up-arrow" },
+            },
+        },
+        {
+            path: "/microgrid-revenue-config",
+            name: "MicrogridRevenueConfig",
+            component: () => import("@/pages/MicrogridRevenueConfigPage/index.vue"),
+            meta: {
+                module: "microgrid_service",
+                permission: "internal",
+                breadcrumb: { title: "收益归因配置", icon: "bi bi-sliders" },
+            },
+        },
+        {
+            path: "/microgrid-park-config",
+            name: "MicrogridParkConfig",
+            component: () => import("@/pages/MicrogridParkConfigPage/index.vue"),
+            meta: {
+                module: "microgrid_service",
+                permission: "internal",
+                breadcrumb: { title: "园区录入", icon: "bi bi-hdd-network" },
+            },
+        },
     ]
 });
 
@@ -803,6 +851,18 @@ const sidebarMenuConfig = {
                     { title: "月度电价", route: "/signing-guidance/monthly-price" },
                 ],
             },
+        ]
+    },
+    microgrid_service: {
+        title: "微电网服务",
+        icon: "bi-broadcast-pin",
+        permission: "internal",
+        children: [
+            { title: "微电网监控", route: "/microgrid-monitor" },
+            { title: "园区录入", route: "/microgrid-park-config" },
+            { title: "收益归因", route: "/microgrid-revenue-attribution" },
+            { title: "收益归因配置", route: "/microgrid-revenue-config" },
+            { title: "优化试用调查", route: "/microgrid-survey" },
         ]
     },
         membership: {

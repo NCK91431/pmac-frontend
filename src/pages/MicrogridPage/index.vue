@@ -238,6 +238,13 @@ const navCards = [
     gradient: "linear-gradient(135deg, #2f7de1 0%, #22d3ee 100%)",
     path: "/microgrid/revenue-attribution",
   },
+  {
+    title: "优化试用调查",
+    desc: "1 分钟勾选，专业团队帮你把园区收益做上去",
+    icon: "bi bi-clipboard2-check",
+    gradient: "linear-gradient(135deg, #0ba360 0%, #3cba92 100%)",
+    path: "/microgrid-survey",
+  },
 ];
 
 // 单独突出展示的长条入口
@@ -615,7 +622,7 @@ onMounted(() => {
 
 .nav-cards {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   gap: 20px;
 }
 
@@ -1093,7 +1100,7 @@ onMounted(() => {
 /* ===== 响应式 ===== */
 @media (max-width: 1200px) {
   .nav-cards {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
   .stat-cards {
     grid-template-columns: repeat(3, 1fr);
@@ -1102,7 +1109,7 @@ onMounted(() => {
 
 @media (max-width: 992px) {
   .nav-cards {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
   .nav-feature {
     flex-wrap: wrap;
