@@ -3,7 +3,7 @@
     <div class="field-group">
       <label>
         📅 申报日期
-        <span class="tooltip" title="必填，格式：YYYY-MM-DD">必填</span>
+        <span class="required-badge" title="必填，格式：YYYY-MM-DD">必填</span>
       </label>
       <el-date-picker
         v-model="store.declarationDate"
@@ -138,15 +138,13 @@ function disabledDate(date) {
     gap: 8px;
   }
 
-  .tooltip {
+  .required-badge {
     font-size: 11px;
     color: #fff;
     background: #ff4d4f;
     padding: 1px 8px;
     border-radius: 4px;
     font-weight: 400;
-    opacity: 1;
-    position: static;
   }
 
   .date-info-wrapper {
