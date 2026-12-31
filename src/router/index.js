@@ -740,6 +740,16 @@ const router = createRouter({
             },
         },
         {
+            path: "/microgrid-revenue-price-plan",
+            name: "MicrogridRevenuePricePlan",
+            component: () => import("@/pages/MicrogridRevenuePricePlanPage/index.vue"),
+            meta: {
+                module: "microgrid_service",
+                permission: "internal",
+                breadcrumb: { title: "分时电价方案", icon: "bi bi-cash-coin" },
+            },
+        },
+        {
             path: "/microgrid-park-config",
             name: "MicrogridParkConfig",
             component: () => import("@/pages/MicrogridParkConfigPage/index.vue"),
@@ -862,6 +872,7 @@ const sidebarMenuConfig = {
             { title: "园区录入", route: "/microgrid-park-config" },
             { title: "收益归因", route: "/microgrid-revenue-attribution" },
             { title: "收益归因配置", route: "/microgrid-revenue-config" },
+            { title: "分时电价方案", route: "/microgrid-revenue-price-plan" },
             { title: "优化试用调查", route: "/microgrid-survey" },
         ]
     },
